@@ -1,4 +1,4 @@
-"""Optional preflight.toml configuration.
+"""Optional blindlint.toml configuration.
 
 venue = "iclr"                # or max_pages = 9
 identity = ["Jane Doe", "Example University", "janedoe"]   # names also count self-citations (CITE009)
@@ -30,7 +30,7 @@ if sys.version_info >= (3, 11):
 else:  # pragma: no cover
     import tomli as tomllib
 
-DEFAULT_NAMES = ("preflight.toml", ".preflight.toml")
+DEFAULT_NAMES = ("blindlint.toml", ".blindlint.toml")
 
 
 @dataclass

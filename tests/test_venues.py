@@ -3,10 +3,10 @@ import json
 import pytest
 from conftest import FILLER
 
-from paper_preflight.cli import main
-from paper_preflight.engine import check_document
-from paper_preflight.registry import Context
-from paper_preflight.venues import DATA_DIR, VENUES, VenueFileError, get_venue, load_venues, parse_venue, search_venues
+from blindlint.cli import main
+from blindlint.engine import check_document
+from blindlint.registry import Context
+from blindlint.venues import DATA_DIR, VENUES, VenueFileError, get_venue, load_venues, parse_venue, search_venues
 
 GOOD = {"name": "Test", "full_name": "Test Conference", "fields": ["ml"], "review": "double-blind", "source": "https://x.org/cfp"}
 

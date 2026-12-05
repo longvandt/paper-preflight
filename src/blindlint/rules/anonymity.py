@@ -294,7 +294,7 @@ def identifying_links(doc: Document, ctx: Context) -> Iterator[Finding]:
                     chunk,
                     m,
                     "Share code through https://anonymous.4open.science or the supplementary zip. "
-                    "If this is someone else's project, add it to allow_urls in preflight.toml.",
+                    "If this is someone else's project, add it to allow_urls in blindlint.toml.",
                 )
 
 
@@ -474,7 +474,7 @@ def camera_ready_mode(doc: Document, ctx: Context) -> Iterator[Finding]:
     "identity-terms",
     MODULE,
     "error",
-    "Your own names, affiliations, handles or project names, listed under `identity` in preflight.toml "
+    "Your own names, affiliations, handles or project names, listed under `identity` in blindlint.toml "
     "or with --identity, found anywhere in the paper, its links or metadata.",
 )
 def identity_terms(doc: Document, ctx: Context) -> Iterator[Finding]:

@@ -1,7 +1,7 @@
 """Math notation consistency (NOT001-NOT008).
 
 Works on LaTeX sources, where math structure survives. For PDFs, only the two meaning checks run, from
-"let x denote ..." sentences in the extracted text (see `paper_preflight.notation.pdf`).
+"let x denote ..." sentences in the extracted text (see `blindlint.notation.pdf`).
 """
 
 from __future__ import annotations
@@ -129,7 +129,7 @@ def never_defined(doc: Document, ctx: Context) -> Iterator[Finding]:
         "info",
         f"{len(missing)} symbol{'s are' if len(missing) > 1 else ' is'} used but never defined: {shown}{more}",
         first.uses[0].offset,
-        'Say what each one is the first time it appears ("where $x$ denotes ..."), or run `preflight notation --all` '
+        'Say what each one is the first time it appears ("where $x$ denotes ..."), or run `blindlint notation --all` '
         "to see them in a table.",
     )
 

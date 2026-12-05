@@ -1,4 +1,4 @@
-name: paper-preflight
+name: blindlint
 description: Lint a paper before submission (anonymity leaks, page limits, numbers that drift from your results) and annotate the findings.
 branding:
   icon: check-square
@@ -12,7 +12,7 @@ inputs:
     required: false
     default: ""
   identity:
-    description: Comma-separated names, affiliations or handles that must not appear. Prefer preflight.toml for anything private.
+    description: Comma-separated names, affiliations or handles that must not appear. Prefer blindlint.toml for anything private.
     required: false
     default: ""
   online:
@@ -28,7 +28,7 @@ inputs:
     required: false
     default: error
   args:
-    description: Extra arguments passed to `preflight check`.
+    description: Extra arguments passed to `blindlint check`.
     required: false
     default: ""
 runs:
@@ -37,10 +37,10 @@ runs:
     - uses: actions/setup-python@v5
       with:
         python-version: "3.12"
-    - name: Install paper-preflight
+    - name: Install blindlint
       shell: bash
       run: python -m pip install --quiet "${{ github.action_path }}"
-    - name: Run paper-preflight
+    - name: Run blindlint
       shell: bash
       env:
         PF_PATHS: ${{ inputs.paths }}
@@ -52,7 +52,7 @@ runs:
         PF_ARGS: ${{ inputs.args }}
       run: |
         set -euo pipefail
-        cmd=(preflight check --format github --fail-on "$PF_FAIL_ON")
+        cmd=(blindlint check --format github --fail-on "$PF_FAIL_ON")
         [ -n "$PF_VENUE" ] && cmd+=(--venue "$PF_VENUE")
         [ "$PF_ONLINE" = "true" ] && cmd+=(--online)
         if [ -n "$PF_IDENTITY" ]; then

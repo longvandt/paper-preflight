@@ -6,16 +6,16 @@ import json
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from paper_preflight import api
-from paper_preflight.citations import related as R
-from paper_preflight.citations import retractions
-from paper_preflight.citations.pipeline import run_pipeline
-from paper_preflight.citations.refs import Reference, references_for
-from paper_preflight.citations.selfcite import names_from_identity, parse_name, self_citations
-from paper_preflight.citations.sources import Request, Response, Settings
-from paper_preflight.engine import check_document
-from paper_preflight.model import Document, Location
-from paper_preflight.registry import Context
+from blindlint import api
+from blindlint.citations import related as R
+from blindlint.citations import retractions
+from blindlint.citations.pipeline import run_pipeline
+from blindlint.citations.refs import Reference, references_for
+from blindlint.citations.selfcite import names_from_identity, parse_name, self_citations
+from blindlint.citations.sources import Request, Response, Settings
+from blindlint.engine import check_document
+from blindlint.model import Document, Location
+from blindlint.registry import Context
 
 # --------------------------------------------------------------------------- a small world of papers
 
@@ -221,7 +221,7 @@ def test_browser_session_runs_all_steps(tmp_path):
 
 
 def test_cli_shows_suggestions_without_show_info(tmp_path, monkeypatch, capsys):
-    from paper_preflight.cli import main
+    from blindlint.cli import main
 
     bib = tmp_path / "refs.bib"
     bib.write_text(BIB)
@@ -231,7 +231,7 @@ def test_cli_shows_suggestions_without_show_info(tmp_path, monkeypatch, capsys):
         def __init__(self, contact=None, cache_dir=None):
             self.get = FakeGraph()
 
-    monkeypatch.setattr("paper_preflight.citations.http.HttpClient", Client)
+    monkeypatch.setattr("blindlint.citations.http.HttpClient", Client)
     main(["check", str(bib), "--online", "--no-cache", "--format", "json"])
     rules = [f["rule"] for f in json.loads(capsys.readouterr().out)["files"][str(bib)]]
     assert "CITE008" in rules and "CITE005" not in rules  # other notes stay hidden

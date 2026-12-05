@@ -1,11 +1,11 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/img/brand/logo-dark.svg">
-    <img src="docs/img/brand/logo.svg" alt="paper-preflight logo" width="96">
+    <img src="docs/img/brand/logo.svg" alt="blindlint logo" width="96">
   </picture>
 </p>
 
-<h1 align="center">paper-preflight</h1>
+<h1 align="center">blindlint</h1>
 
 <p align="center">
   <b>Lint your paper before the reviewers do.</b><br>
@@ -14,14 +14,14 @@
 </p>
 
 <p align="center">
-  <a href="https://longvandt.github.io/paper-preflight/"><b>▶ Try it in your browser</b></a> ·
+  <a href="https://longvandt.github.io/blindlint/"><b>▶ Try it in your browser</b></a> ·
   <a href="#install">Install</a> ·
   <a href="#checks">All checks</a> ·
   <a href="#accuracy">Accuracy</a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/longvandt/paper-preflight/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/longvandt/paper-preflight/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/longvandt/blindlint/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/longvandt/blindlint/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-111111">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-111111"></a>
   <img alt="187 venues" src="https://img.shields.io/badge/venues-187-E63312">
@@ -34,26 +34,26 @@
 
 > **52 of 59 papers accepted at ICLR, NeurIPS and ICML still leaked who their authors were** after the LaTeX
 > template was switched to review mode: an acknowledgements section, a link to the authors' GitHub, an email.
-> paper-preflight finds those in seconds. ([how we measured](#accuracy))
+> blindlint finds those in seconds. ([how we measured](#accuracy))
 
 ## Your paper stays private
 
-An unpublished paper is the last thing you want to leak, so paper-preflight is built to never see the network
+An unpublished paper is the last thing you want to leak, so blindlint is built to never see the network
 unless you ask it to.
 
 | Your worry | What actually happens |
 |---|---|
-| "The web page uploads my PDF." | It doesn't. The [web page](https://longvandt.github.io/paper-preflight/) is static files on GitHub Pages. The checker is the same Python package, running inside your browser tab with [Pyodide](https://pyodide.org). Your file is read in the tab's memory and never sent anywhere. Open your browser's Network tab and watch: no request carries your paper. |
+| "The web page uploads my PDF." | It doesn't. The [web page](https://longvandt.github.io/blindlint/) is static files on GitHub Pages. The checker is the same Python package, running inside your browser tab with [Pyodide](https://pyodide.org). Your file is read in the tab's memory and never sent anywhere. Open your browser's Network tab and watch: no request carries your paper. |
 | "The tool phones home." | There is no server, no account, no analytics, no telemetry and no cookies. The only things the page downloads are itself and the Pyodide runtime from the jsDelivr CDN. |
-| "The local app sends my file somewhere." | `preflight ui` listens only on `127.0.0.1` (your own computer), writes the file to a temporary file for the length of one check and deletes it right after. The command line reads your files in place. |
+| "The local app sends my file somewhere." | `blindlint ui` listens only on `127.0.0.1` (your own computer), writes the file to a temporary file for the length of one check and deletes it right after. The command line reads your files in place. |
 | "It needs the internet." | Without `--online`, nothing goes over the network: every check works offline (after `pip install`, or once the web page has loaded). The only exception is a link you give it on purpose, such as a Git repository or a PDF URL, which it downloads from there. |
-| "What about the reference checks?" | They are **off by default**. With `--online` (or "Check my references online" in step 5 of the web page), only your **reference list** is looked up: each entry's text (authors, title, year, venue), DOIs and arXiv IDs, sent to Crossref, DBLP, Semantic Scholar, OpenAlex and arXiv. Never the abstract, the body, the figures or your names. Answers are cached on your disk for a month so the same reference is not asked twice. An e-mail is added to these requests only if you set `contact` in `preflight.toml`. |
+| "What about the reference checks?" | They are **off by default**. With `--online` (or "Check my references online" in step 5 of the web page), only your **reference list** is looked up: each entry's text (authors, title, year, venue), DOIs and arXiv IDs, sent to Crossref, DBLP, Semantic Scholar, OpenAlex and arXiv. Never the abstract, the body, the figures or your names. Answers are cached on your disk for a month so the same reference is not asked twice. An e-mail is added to these requests only if you set `contact` in `blindlint.toml`. |
 | "It remembers my name." | Names you type in the web page are kept only in your own browser's local storage, so you don't retype them. They are used to search your paper on your device and are never sent, not even with `--online`. |
-| "I can't verify any of this." | It's MIT-licensed open source, about 10,000 lines of plain Python whose only dependency is `pypdf`. Read [`ui.py`](src/paper_preflight/ui.py), the [network code](src/paper_preflight/citations/http.py), or [host the web page yourself](#in-browser-demo) on your lab's server, including your own copy of Pyodide (`--pyodide-url`). |
+| "I can't verify any of this." | It's MIT-licensed open source, about 10,000 lines of plain Python whose only dependency is `pypdf`. Read [`ui.py`](src/blindlint/ui.py), the [network code](src/blindlint/citations/http.py), or [host the web page yourself](#in-browser-demo) on your lab's server, including your own copy of Pyodide (`--pyodide-url`). |
 
 ## How it works
 
-**No AI model is involved anywhere.** paper-preflight is a linter, like the spell checker in your editor: plain
+**No AI model is involved anywhere.** blindlint is a linter, like the spell checker in your editor: plain
 rules written by hand, run on your own computer. Your paper is never sent to ChatGPT, Claude, Gemini or any other
 LLM, and the same paper always gets the same findings (the optional online reference lookup aside).
 
@@ -65,9 +65,9 @@ LLM, and the same paper always gets the same findings (the optional online refer
 3. **Run the rules.** Each check is a small, readable function with patterns and thresholds: an email pattern,
    a list of file-sharing hosts, "our previous work [12]", two macros for one bold letter, a number in a table
    compared with the value in your result file. Every rule has an ID ([list](#checks)) and its source is in
-   [`src/paper_preflight/rules/`](src/paper_preflight/rules/).
+   [`src/blindlint/rules/`](src/blindlint/rules/).
 4. **Apply the venue's rules.** Page limits, page caps, required sections and review type come from one small
-   data file per venue ([`venues/data/`](src/paper_preflight/venues/data/)), each with a link to the official call.
+   data file per venue ([`venues/data/`](src/blindlint/venues/data/)), each with a link to the official call.
 5. **Score and report.** The readiness score is plain arithmetic on the findings (see
    [the table](#readiness-score-and-report)). Every finding comes with the page, the quoted text and a fix.
 
@@ -78,9 +78,9 @@ whether each cited paper exists, was retracted, or is often cited alongside your
 "Copy for AI" in the web page does not send anything either: it puts the report on your clipboard, and you decide
 whether to paste it into a chat.
 
-## Why paper-preflight
+## Why blindlint
 
-- **Nothing to set up.** Open the [web page](https://longvandt.github.io/paper-preflight/), drop your PDF, pick
+- **Nothing to set up.** Open the [web page](https://longvandt.github.io/blindlint/), drop your PDF, pick
   the venue. The checker runs inside your browser, so the paper is never uploaded anywhere.
 - **Knows your venue.** 163 conferences, journals and workshops (NeurIPS, ICLR, ICML, ACL, CVPR, AAAI, ICRA,
   Nature, PNAS, …) with their page and word limits, page caps, required sections and review rules, most of them
@@ -108,7 +108,7 @@ the optional online reference check sends only your reference list ([details](#y
 ## Install
 
 ```bash
-pip install git+https://github.com/longvandt/paper-preflight
+pip install git+https://github.com/longvandt/blindlint
 ```
 
 Python 3.10 or newer.
@@ -116,23 +116,23 @@ Python 3.10 or newer.
 ## Use
 
 ```bash
-preflight check paper.pdf --venue iclr --identity "Your Name" --identity "Your University"
-preflight check paper/                     # a LaTeX project folder (finds main.tex)
-preflight check paper.pdf paper/main.tex   # both at once
-preflight check paper.zip                  # a zipped project, e.g. Overleaf's Menu > Download > Source
-preflight check https://github.com/me/paper/tree/main/tex   # a Git repository (or one folder of it)
-preflight check paper.pdf --venue iclr --format markdown --for-ai   # the full report, ready to paste into an AI chat
-preflight check paper/ --online            # also look every cited reference up (ghost citations)
-preflight check refs.bib --online          # or just a .bib file
-preflight notation paper/                  # the notation table: every symbol, its meaning, where it is defined
-preflight venues robotics                  # search the built-in venues (name, alias, full name or field)
-preflight rules                            # every check, with its ID
+blindlint check paper.pdf --venue iclr --identity "Your Name" --identity "Your University"
+blindlint check paper/                     # a LaTeX project folder (finds main.tex)
+blindlint check paper.pdf paper/main.tex   # both at once
+blindlint check paper.zip                  # a zipped project, e.g. Overleaf's Menu > Download > Source
+blindlint check https://github.com/me/paper/tree/main/tex   # a Git repository (or one folder of it)
+blindlint check paper.pdf --venue iclr --format markdown --for-ai   # the full report, ready to paste into an AI chat
+blindlint check paper/ --online            # also look every cited reference up (ghost citations)
+blindlint check refs.bib --online          # or just a .bib file
+blindlint notation paper/                  # the notation table: every symbol, its meaning, where it is defined
+blindlint venues robotics                  # search the built-in venues (name, alias, full name or field)
+blindlint rules                            # every check, with its ID
 ```
 
 ### In Overleaf, VS Code and Git hooks
 
 - **Overleaf**: a bookmarklet checks the open project in one click, on any plan; Git-enabled projects also work as
-  `preflight check https://www.overleaf.com/project/<id>`.
+  `blindlint check https://www.overleaf.com/project/<id>`.
 - **VS Code**: an extension shows findings as you save, on the line they are about.
 - **pre-commit**: a hook stops commits that would leak your name or break the page limit.
 
@@ -143,10 +143,10 @@ Setup for each: [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md).
 Prefer clicking to typing? Run
 
 ```bash
-preflight ui
+blindlint ui
 ```
 
-Your browser opens a page on `http://127.0.0.1:8765`, the same page as the [online demo](https://longvandt.github.io/paper-preflight/).
+Your browser opens a page on `http://127.0.0.1:8765`, the same page as the [online demo](https://longvandt.github.io/blindlint/).
 The server only listens on your own computer, and the file is deleted as soon as it has been checked.
 
 Everything fits on one screen: five short steps on the left (only the paper is required) and the nine checks on
@@ -168,7 +168,7 @@ Here is the output on [`examples/leaky-paper.pdf`](examples/leaky-paper.pdf), a 
 (build it with `python examples/make_demo.py`):
 
 ```text
-$ preflight check examples/leaky-paper.pdf --venue iclr
+$ blindlint check examples/leaky-paper.pdf --venue iclr
 examples/leaky-paper.pdf
   error   ANON001  PDF metadata       PDF metadata Author is "Jane Doe"
                                       hint: In LaTeX, add \hypersetup{pdfauthor={}} and drop the pdfusetitle option, or strip metadata after building, e.g. `exiftool -all:all= paper.pdf`.
@@ -182,7 +182,7 @@ examples/leaky-paper.pdf
                                       hint: 9 pages at submission, 10 at rebuttal and camera-ready. Over-length papers are desk rejected.
   warning ANON003  page 1             Link to the "janedoe-lab" account may reveal who you are: https://github.com/janedoe-lab/sparse-scale
                                       “…on-token contexts. Code is available at https://github.com/janedoe-lab/sparse-scale. Correspondence: jane.doe@cs.example-sta…”
-                                      hint: Share code through https://anonymous.4open.science or the supplementary zip. If this is someone else's project, add it to allow_urls in preflight.toml.
+                                      hint: Share code through https://anonymous.4open.science or the supplementary zip. If this is someone else's project, add it to allow_urls in blindlint.toml.
   warning ANON004  page 1             Self-citation in the first person
                                       “…oe Example State University Abstract We extend our previous work [7] on block-sparse attention to millio…”
                                       hint: Refer to your own work in the third person: "Smith et al. [12] showed", not "our previous work [12]".
@@ -198,7 +198,7 @@ examples/leaky-paper.pdf
   readiness 41/100, Not ready. Biggest: ANON001 (-12), ANON005 (-12), ANON008 (-12)
 
 4 error(s), 5 warning(s) in 1 file(s)
-tip: add your names and affiliations with --identity or in preflight.toml to catch them anywhere.
+tip: add your names and affiliations with --identity or in blindlint.toml to catch them anywhere.
 tip: add --online to check that every reference exists (catches invented citations).
 ```
 
@@ -294,9 +294,9 @@ $x$ is …") is on time. Index letters (`x_i`), symbols bound in the same formul
 `\forall x`, `dx`), `$k$-means`-style names and upright labels (`\mathrm{s}`) are not counted as uses.
 
 ```bash
-preflight notation thesis/ --format latex -o notation.tex   # a longtable to \input into your thesis
-preflight notation paper/ --format markdown --all          # also list symbols nobody defines
-preflight notation paper/ --sort appearance --format csv   # in reading order, for a spreadsheet
+blindlint notation thesis/ --format latex -o notation.tex   # a longtable to \input into your thesis
+blindlint notation paper/ --format markdown --all          # also list symbols nobody defines
+blindlint notation paper/ --sort appearance --format csv   # in reading order, for a spreadsheet
 ```
 
 The table groups symbols as Latin, Greek, bold, calligraphic and blackboard, and takes each meaning from the
@@ -350,10 +350,10 @@ Method, per-paper results and the labels: [eval/](eval/results.md). To rerun it:
 ## Numbers that match your results
 
 A paper goes through many drafts while experiments keep running. Somewhere along the way the table gets the new
-numbers and the abstract keeps the old ones, or 0.9215 is typed as 92.1. preflight can check every number against
+numbers and the abstract keeps the old ones, or 0.9215 is typed as 92.1. blindlint can check every number against
 the result file it came from.
 
-**1. Define two commands** in your preamble (`preflight numbers latex` prints them). They print nothing extra, so
+**1. Define two commands** in your preamble (`blindlint numbers latex` prints them). They print nothing extra, so
 the PDF looks exactly the same:
 
 ```latex
@@ -370,7 +370,7 @@ the PDF looks exactly the same:
 Our model reaches \pfnum[scale=100]{test.acc}{93.4}\% accuracy and an F1 of \pfnum{test.f1}{0.881}.
 ```
 
-`\pfnum[options]{key}{value}` prints `value`. preflight looks `key` up, multiplies by `scale` (use `scale=100`
+`\pfnum[options]{key}{value}` prints `value`. blindlint looks `key` up, multiplies by `scale` (use `scale=100`
 when the file stores 0.934 and the paper prints 93.4), rounds to the number of decimals you printed, and compares.
 `93.4` must be what 93.449 rounds to; `93.40` would ask for two decimals. Options: `scale=100` (or `percent`) and
 `tol=0.05` for an extra absolute tolerance.
@@ -378,7 +378,7 @@ when the file stores 0.934 and the paper prints 93.4), rounds to the number of d
 **3. Run the check** as usual. Exit status is 1 on errors, so CI fails when the paper drifts from the results:
 
 ```text
-$ preflight check examples/numbers/main.tex
+$ blindlint check examples/numbers/main.tex
 examples/numbers/main.tex
   error   NUM001  line 18            test.f1: the paper says 0.89, but results/main.json has 0.8812, which rounds to 0.88
   error   NUM001  line 21            test.acc: the paper says 93.6, but results/main.json has 0.93449 × 100 = 93.449, which rounds to 93.4
@@ -404,10 +404,10 @@ examples/numbers/main.tex
 
 Every file's keys start with its name (`results.json` → `results.`). You can leave the prefix out when the rest of
 the key is unique, so `\pfnum{test.acc}{…}` works as long as only one file has `test.acc`, and a unique ending
-such as `bert.acc` also works. To see what preflight reads:
+such as `bert.acc` also works. To see what blindlint reads:
 
 ```bash
-preflight numbers keys results/ --grep acc
+blindlint numbers keys results/ --grep acc
 ```
 
 Result files can also come from the command line (`--results runs/`) or the config file, which is handy in CI:
@@ -447,7 +447,7 @@ language model or copied from one. `--online` checks each reference:
    author and the year (±1, since preprints and proceedings differ).
 
 ```text
-$ preflight check refs.bib --online
+$ blindlint check refs.bib --online
 refs.bib
   error   CITE001  line 26, @article{baddoi}  DOI 10.9999/this.does.not.exist.2020 is not registered anywhere
   warning CITE002  line 14, @inproceedings{fake2024}  Reference not found in Crossref, Semantic Scholar, OpenAlex, arXiv
@@ -462,11 +462,11 @@ references out of a PDF is a heuristic, so the LaTeX source gives the most preci
 
 What is sent, and to whom: reference titles, authors and years, to the databases above, with a user agent that
 names this tool and nothing else. The paper is never sent. Answers are cached for 30 days in
-`~/.cache/paper-preflight/http` (`--no-cache` to skip). Requests are spaced per database (one per second for
+`~/.cache/blindlint/http` (`--no-cache` to skip). Requests are spaced per database (one per second for
 Crossref, one every three seconds for arXiv) and retried politely on HTTP 429, so a 50-reference paper takes about
 a minute the first time and seconds after that.
 
-Optional settings in `preflight.toml`:
+Optional settings in `blindlint.toml`:
 
 ```toml
 online = true                    # same as --online
@@ -491,10 +491,10 @@ imaging, bioinformatics, AI and society, economics and computation, and general-
 **[full list](docs/VENUES.md)**.
 
 ```bash
-preflight venues                    # all of them, grouped by field
-preflight venues web conference     # search: name, alias, full name or field; typos are fine ("neurps")
-preflight venues --field security   # one field
-preflight check paper.pdf --venue emnlp   # aliases work: emnlp, naacl, arr -> acl; oakland -> sp
+blindlint venues                    # all of them, grouped by field
+blindlint venues web conference     # search: name, alias, full name or field; typos are fine ("neurps")
+blindlint venues --field security   # one field
+blindlint check paper.pdf --venue emnlp   # aliases work: emnlp, naacl, arr -> acl; oakland -> sp
 ```
 
 Each venue records its page limit, whether review is double-blind, sections that must be present (ACL's
@@ -518,7 +518,7 @@ treat a pass as a strong hint rather than a guarantee.
 
 ## Config file
 
-Put a `preflight.toml` next to your paper so you do not repeat yourself (and so your name stays out of CI logs):
+Put a `blindlint.toml` next to your paper so you do not repeat yourself (and so your name stays out of CI logs):
 
 ```toml
 venue = "acl-long"
@@ -535,7 +535,7 @@ results = ["results/"]                                 # result files for \pfnum
 The demo site is the same Python package running in [Pyodide](https://pyodide.org). Build it yourself with
 
 ```bash
-python -m paper_preflight.web site/   # writes site/index.html and site/py.zip
+python -m blindlint.web site/   # writes site/index.html and site/py.zip
 ```
 
 and serve `site/` from any static host. `.github/workflows/pages.yml` publishes it to GitHub Pages on every push
@@ -546,7 +546,7 @@ to `main`.
 Check the PDF your LaTeX build produces on every push, with findings shown as annotations:
 
 ```yaml
-- uses: longvandt/paper-preflight@main
+- uses: longvandt/blindlint@main
   with:
     paths: build/paper.pdf
     venue: neurips
@@ -591,7 +591,7 @@ towards well-known papers; that is the point (reviewers know them too), but read
 
 ### Self-citation (CITE009)
 
-Give your names with `--identity` (or `identity` in `preflight.toml`, or the names field in the web UI) and the
+Give your names with `--identity` (or `identity` in `blindlint.toml`, or the names field in the web UI) and the
 references that list one of you are counted, matching the forms reference lists use ("Jane Doe", "J. Doe",
 "Doe, J.", "Doe J"). Affiliations and handles in `identity` are ignored here. This check runs offline.
 
@@ -607,7 +607,7 @@ Above the 95th percentile of the ML papers (and at least 4 self-citations) is a 
 with the hint; otherwise a note states your rate next to the median. Common family names matched by initial
 ("W. Zhang") can be counted when they are someone else, so the finding lists which references it counted.
 
-Keep `identity` terms in `preflight.toml` in a private repo rather than in workflow inputs, since logs show them.
+Keep `identity` terms in `blindlint.toml` in a private repo rather than in workflow inputs, since logs show them.
 
 ## Roadmap
 

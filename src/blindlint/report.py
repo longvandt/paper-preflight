@@ -92,7 +92,7 @@ def format_github(results: dict[str, list[Finding]], readiness: dict[str, dict] 
                 msg += f"\nhint: {f.hint}"
             out.append(f"::{level[f.severity]} {','.join(props)}::{_gh_escape(msg)}")
     for file, rd in (readiness or {}).items():
-        out.append(f"paper-preflight: {file}: {readiness_line(rd)}")
+        out.append(f"blindlint: {file}: {readiness_line(rd)}")
     all_findings = [f for fs in results.values() for f in fs]
-    out.append(f"paper-preflight: {summary_line(all_findings)} in {len(results)} file(s)")
+    out.append(f"blindlint: {summary_line(all_findings)} in {len(results)} file(s)")
     return "\n".join(out)

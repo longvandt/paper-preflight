@@ -1,4 +1,4 @@
-// Capture the web UI at each step of the demo. Run `preflight ui --no-browser --port 8765` first.
+// Capture the web UI at each step of the demo. Run `blindlint ui --no-browser --port 8765` first.
 const {chromium}=require('playwright');
 const path=require('path');
 const URL=process.env.PF_URL||'http://127.0.0.1:8765/';

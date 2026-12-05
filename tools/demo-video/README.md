@@ -5,7 +5,7 @@ Needs Node with Playwright, ffmpeg, and the Inter / Inter Display fonts.
 
 ```bash
 pip install -e . && python examples/make_demo.py
-preflight ui --no-browser --port 8765 &
+blindlint ui --no-browser --port 8765 &
 cd tools/demo-video
 cp ../../docs/img/brand/logo.svg ../../docs/img/brand/logo-dark.svg .
 node cap.js                 # screenshots of each step (s1-...png)

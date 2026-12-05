@@ -1,9 +1,9 @@
 from dataclasses import replace
 
-from paper_preflight.engine import check_document
-from paper_preflight.registry import Context
-from paper_preflight.rules.words import count_words, detex
-from paper_preflight.venues import get_venue, parse_venue
+from blindlint.engine import check_document
+from blindlint.registry import Context
+from blindlint.rules.words import count_words, detex
+from blindlint.venues import get_venue, parse_venue
 
 WORDY = parse_venue(
     "wordy",

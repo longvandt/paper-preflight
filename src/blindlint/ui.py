@@ -1,4 +1,4 @@
-"""A small local web UI: `preflight ui` opens a page where you drop a PDF and see the findings.
+"""A small local web UI: `blindlint ui` opens a page where you drop a PDF and see the findings.
 
 The server only listens on 127.0.0.1 and uses the Python standard library. Files are written to a temporary
 file for the duration of one check and deleted right after. Nothing is sent anywhere else, except reference
@@ -24,7 +24,7 @@ MAX_UPLOAD = 200 * 1024 * 1024  # 200 MB
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = f"paper-preflight/{__version__}"
+    server_version = f"blindlint/{__version__}"
 
     def log_message(self, fmt, *args):  # keep the terminal quiet
         pass
@@ -80,7 +80,7 @@ class Handler(BaseHTTPRequestHandler):
 def serve(port: int = 8765, open_browser: bool = True) -> None:
     server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     url = f"http://127.0.0.1:{server.server_address[1]}/"
-    print(f"paper-preflight UI running at {url}  (files stay on this computer; Ctrl+C to stop)")
+    print(f"blindlint UI running at {url}  (files stay on this computer; Ctrl+C to stop)")
     if open_browser:
         threading.Timer(0.5, lambda: webbrowser.open(url)).start()
     try:
@@ -96,15 +96,15 @@ PAGE = r"""<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>paper-preflight · check your paper before you submit</title>
+<title>blindlint · check your paper before you submit</title>
 <meta name="description" content="Check a research paper for anonymity leaks, page and word limits, numbers, notation and references before you submit.">
 <link rel="icon" href="data:image/svg+xml,{{FAVICON}}">
 <style>
-:root{--bg:#f6f6f3;--card:#fff;--fg:#111111;--muted:#64646b;--line:#e2e2de;--soft:#f0f0ec;--tint:#ececE8;--accent:#111111;--onaccent:#fff;--brand:#E63312;--plane:#fff;
+:root{--bg:#f6f6f3;--card:#fff;--fg:#111111;--muted:#64646b;--line:#e2e2de;--soft:#f0f0ec;--tint:#ececE8;--accent:#111111;--onaccent:#fff;--brand:#E63312;--mark:#fff;
 --err:#c4314b;--errbg:#fdecef;--warn:#9a5a00;--warnbg:#fff3dc;--info:#2f55d4;--infobg:#ebf0fe;--ok:#1d7a46;--okbg:#e4f4ea;
 --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.04)}
 @media (prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#161b22;--fg:#f2f2f2;--muted:#9a9fa8;--line:#2d333b;--soft:#1f252d;--tint:#262c35;
---accent:#f2f2f2;--onaccent:#0d1117;--brand:#FF4A2A;--plane:#0d1117;--err:#ff7b8d;--errbg:#3a1d23;--warn:#ffb54d;--warnbg:#382a14;--info:#86a4ff;--infobg:#1c2440;--ok:#5fd18f;--okbg:#16301f;
+--accent:#f2f2f2;--onaccent:#0d1117;--brand:#FF4A2A;--mark:#0d1117;--err:#ff7b8d;--errbg:#3a1d23;--warn:#ffb54d;--warnbg:#382a14;--info:#86a4ff;--infobg:#1c2440;--ok:#5fd18f;--okbg:#16301f;
 --shadow:none}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif}
@@ -295,10 +295,10 @@ text-decoration:none;font-weight:600;cursor:grab}
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <a class="brand" href="./">{{LOGO}}<span>paper-preflight</span></a>
+  <a class="brand" href="./">{{LOGO}}<span>blindlint</span></a>
   <span class="spacer"></span>
   <span class="badge" title="{{PRIVACY_LONG}}">🔒 {{PRIVACY_SHORT}}</span>
-  <a class="gh" href="https://github.com/longvandt/paper-preflight" target="_blank" rel="noopener">GitHub</a>
+  <a class="gh" href="https://github.com/longvandt/blindlint" target="_blank" rel="noopener">GitHub</a>
 </div></header>
 
 <main class="wrap">
@@ -660,7 +660,7 @@ function wireReport(data) {
   if (dl) dl.addEventListener('click', () => {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([data.report_markdown], {type: 'text/markdown'}));
-    a.download = data.file.replace(/\.[^.]+$/, '') + '-preflight-report.md';
+    a.download = data.file.replace(/\.[^.]+$/, '') + '-blindlint-report.md';
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   });
@@ -780,9 +780,9 @@ const HELP = {
       ['How long', '<p>About a minute for a typical paper.</p>']]},
   overleaf: {title: 'Check from Overleaf', lead: 'Check your Overleaf project in one click, without downloading anything.',
     sections: [
-      ['Set up once', '<p>Drag the “Check with paper-preflight” button to your bookmarks bar.</p>'],
+      ['Set up once', '<p>Drag the “Check with blindlint” button to your bookmarks bar.</p>'],
       ['Use it', '<p>Open your project in Overleaf and click the bookmark. It brings the project source here and checks it in this browser. Works on free plans.</p>'],
-      ['More', '<p><a href="https://github.com/longvandt/paper-preflight/blob/main/docs/INTEGRATIONS.md#overleaf" target="_blank" rel="noopener">Other ways to use it with Overleaf</a></p>']]},
+      ['More', '<p><a href="https://github.com/longvandt/blindlint/blob/main/docs/INTEGRATIONS.md#overleaf" target="_blank" rel="noopener">Other ways to use it with Overleaf</a></p>']]},
 };
 
 function tile(c, s) {
@@ -885,7 +885,7 @@ const backend = {
 };
 </script>"""
 
-# Runs the same Python package inside the browser with Pyodide. py.zip holds paper_preflight and pypdf.
+# Runs the same Python package inside the browser with Pyodide. py.zip holds blindlint and pypdf.
 PYODIDE_BACKEND = """<script>
 const PYODIDE_URL = "{{PYODIDE_URL}}";
 let booting = null;
@@ -901,7 +901,7 @@ function boot() {
     const zip = await fetch('py.zip');
     if (!zip.ok) throw new Error('Could not load py.zip');
     py.unpackArchive(await zip.arrayBuffer(), 'zip', {extractDir: '/home/pyodide/pylib'});
-    py.runPython("import sys; sys.path.insert(0, '/home/pyodide/pylib'); from paper_preflight import api");
+    py.runPython("import sys; sys.path.insert(0, '/home/pyodide/pylib'); from blindlint import api");
     if (!file) status.textContent = 'Ready. Add your paper to start.'; else status.textContent = '';
     return py;
   })();
@@ -980,19 +980,22 @@ ONLINE_NOTE_BROWSER = "Looked up in Crossref, Semantic Scholar, OpenAlex and doi
 OVERLEAF_CARD = """<div class="card overleaf">
         <p><strong>Writing in Overleaf?</strong> Drag this to your bookmarks bar:</p>
         <p class="bmrow"><a class="bm" href="{{BOOKMARKLET}}" title="Drag me to your bookmarks bar"
-          onclick="event.preventDefault(); alert('Drag this button to your bookmarks bar, then click the bookmark while a project is open in Overleaf.')">Check with paper-preflight</a>
+          onclick="event.preventDefault(); alert('Drag this button to your bookmarks bar, then click the bookmark while a project is open in Overleaf.')">Check with blindlint</a>
           <button type="button" class="help" data-help="overleaf" aria-haspopup="dialog" aria-expanded="false" aria-label="What's this: Overleaf bookmark">?</button></p>
       </div>"""
 
 
 LOGO = (
     '<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="var(--accent)"/>'
-    '<path d="M10 31 L54 12 L40 52 L30 38 Z" fill="var(--plane)"/><path d="M30 38 L54 12 L26 34 Z" fill="var(--brand)"/>'
-    '<path d="M30 38 L33 48 L36 43 Z" fill="var(--plane)" opacity=".7"/></svg>'
+    '<path d="M9 24 C19 38 45 38 55 24" fill="none" stroke="var(--mark)" stroke-width="4.5" stroke-linecap="round"/>'
+    '<path d="M15 32 l-4 5 M25 36 l-2 6 M39 36 l2 6 M49 32 l4 5" stroke="var(--mark)" stroke-width="3.5" stroke-linecap="round"/>'
+    '<rect x="9" y="47" width="46" height="7" rx="1" fill="var(--brand)"/></svg>'
 )
 FAVICON = (
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#111111"/>'
-    '<path d="M10 31 L54 12 L40 52 L30 38 Z" fill="#fff"/><path d="M30 38 L54 12 L26 34 Z" fill="#E63312"/></svg>'
+    '<path d="M9 24 C19 38 45 38 55 24" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/>'
+    '<path d="M15 32 l-4 5 M25 36 l-2 6 M39 36 l2 6 M49 32 l4 5" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>'
+    '<rect x="9" y="47" width="46" height="7" rx="1" fill="#E63312"/></svg>'
 )
 SUBTITLE = "Get a readiness score and a fix list in seconds. "
 SAMPLE = '<p class="sample">No paper at hand? <a href="#" id="sample">Try a sample with planted problems</a></p>'
@@ -1030,7 +1033,7 @@ def render_page(mode: str, pyodide_url: str = "", site_url: str = DEMO_URL) -> s
             .replace("{{EXTRA}}", "")
             .replace("{{SAMPLE}}", "")
             .replace("{{SUBTITLE}}", SUBTITLE + "Your file stays on this computer.")
-            .replace("{{FOOTER}}", f"paper-preflight {__version__} · running locally")
+            .replace("{{FOOTER}}", f"blindlint {__version__} · running locally")
         )
     receiver = f"<script>{RECEIVER}</script>"
     card = OVERLEAF_CARD.replace("{{BOOKMARKLET}}", html.escape(bookmarklet(site_url), quote=True))
@@ -1041,7 +1044,7 @@ def render_page(mode: str, pyodide_url: str = "", site_url: str = DEMO_URL) -> s
         .replace("{{SUBTITLE}}", SUBTITLE + "Free, open source, and your file never leaves your browser.")
         .replace(
             "{{FOOTER}}",
-            f"paper-preflight {__version__} · running in your browser with Pyodide · "
-            '<a href="https://github.com/longvandt/paper-preflight">Source, command line and GitHub Action</a>',
+            f"blindlint {__version__} · running in your browser with Pyodide · "
+            '<a href="https://github.com/longvandt/blindlint">Source, command line and GitHub Action</a>',
         )
     )

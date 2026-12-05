@@ -8,10 +8,10 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 
-from paper_preflight import sources
-from paper_preflight.cli import main
-from paper_preflight.loaders import LoadError
-from paper_preflight.sources import GitSource, HttpSource, git_command, is_remote, parse_remote
+from blindlint import sources
+from blindlint.cli import main
+from blindlint.loaders import LoadError
+from blindlint.sources import GitSource, HttpSource, git_command, is_remote, parse_remote
 
 LEAKY_TEX = "\\documentclass{article}\n\\begin{document}\nContact: jane@uni.edu\n\\end{document}\n"
 
@@ -73,17 +73,17 @@ def test_overleaf_token_goes_in_env_not_argv(monkeypatch, tmp_path):
         "",
         "credential.helper",
     ]
-    assert "olp_secret" not in env["GIT_CONFIG_VALUE_3"] and env["PREFLIGHT_GIT_TOKEN"] == "olp_secret"
+    assert "olp_secret" not in env["GIT_CONFIG_VALUE_3"] and env["BLINDLINT_GIT_TOKEN"] == "olp_secret"
     # The token is only sent to Overleaf.
     _, env = git_command(GitSource("https://github.com/me/p.git"), tmp_path / "r")
-    assert env["GIT_CONFIG_COUNT"] == "2" and "PREFLIGHT_GIT_TOKEN" not in env
+    assert env["GIT_CONFIG_COUNT"] == "2" and "BLINDLINT_GIT_TOKEN" not in env
 
 
 def _git_repo(path):
     path.mkdir(parents=True)
     (path / "paper").mkdir()
     (path / "paper" / "main.tex").write_text(LEAKY_TEX)
-    (path / "preflight.toml").write_text('ignore = ["ANON003"]\nidentity = ["uni.edu"]\n')
+    (path / "blindlint.toml").write_text('ignore = ["ANON003"]\nidentity = ["uni.edu"]\n')
     git = ["git", "-C", str(path), "-c", "user.name=t", "-c", "user.email=t@example.org"]
     subprocess.run(["git", "init", "-q", "-b", "main", str(path)], check=True)
     subprocess.run([*git, "add", "."], check=True)
@@ -101,7 +101,7 @@ def test_check_git_repository(tmp_path, monkeypatch, capsys):
     out = json.loads(capsys.readouterr().out)
     findings = out["files"][url]
     assert any(f["rule"] == "ANON005" and f["file"] == "main.tex" and f["line"] == 3 for f in findings)
-    assert any(f["rule"] == "ANON007" for f in findings)  # identity from the repository's own preflight.toml
+    assert any(f["rule"] == "ANON007" for f in findings)  # identity from the repository's own blindlint.toml
 
 
 def test_git_failure_is_a_load_error(tmp_path, monkeypatch, capsys):

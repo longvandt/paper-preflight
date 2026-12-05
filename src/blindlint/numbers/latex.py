@@ -15,7 +15,7 @@ PFRESULTS_RE = re.compile(r"\\pfresults\s*(?:\[([^\]]*)\])?\s*\{([^{}]+)\}")
 ABSTRACT_RE = re.compile(r"\\begin\{abstract\}(.*?)\\end\{abstract\}", re.S)
 TABLE_ENV_RE = re.compile(r"\\begin\{(tabular\*?|tabularx|tabulary|longtable|tblr|NiceTabular|array)\}", re.S)
 
-LATEX_SNIPPET = r"""% paper-preflight: numbers with provenance. Both commands print nothing extra.
+LATEX_SNIPPET = r"""% blindlint: numbers with provenance. Both commands print nothing extra.
 \providecommand{\pfnum}[3][]{#3}      % \pfnum[scale=100]{results.test.acc}{93.4}
 \providecommand{\pfresults}[2][]{}    % \pfresults{results/main.json}  or  \pfresults[prefix]{runs/}"""
 

@@ -1,8 +1,8 @@
 """Rule registry.
 
 A rule is a function that takes a Document and a Context and yields Findings.
-Built-in rules live in ``paper_preflight.rules``. Third-party packages can add
-rules by exposing a module under the ``paper_preflight.rules`` entry-point group;
+Built-in rules live in ``blindlint.rules``. Third-party packages can add
+rules by exposing a module under the ``blindlint.rules`` entry-point group;
 importing that module must register its rules with the ``@rule`` decorator.
 """
 
@@ -17,14 +17,14 @@ from .model import Document, Finding, Severity
 from .numbers.results import NumbersSettings
 from .venues import Venue
 
-ENTRY_POINT_GROUP = "paper_preflight.rules"
+ENTRY_POINT_GROUP = "blindlint.rules"
 BUILTIN_MODULES = (
-    "paper_preflight.rules.anonymity",
-    "paper_preflight.rules.pages",
-    "paper_preflight.rules.words",
-    "paper_preflight.rules.numbers",
-    "paper_preflight.rules.notation",
-    "paper_preflight.rules.citations",
+    "blindlint.rules.anonymity",
+    "blindlint.rules.pages",
+    "blindlint.rules.words",
+    "blindlint.rules.numbers",
+    "blindlint.rules.notation",
+    "blindlint.rules.citations",
 )
 
 
@@ -51,7 +51,7 @@ class Rule:
     id: str
     name: str
     module: str
-    severity: Severity  # default severity, used in docs and `preflight rules`
+    severity: Severity  # default severity, used in docs and `blindlint rules`
     description: str
     kinds: frozenset[str]
     func: RuleFunc

@@ -41,7 +41,7 @@ class ResultSpec:
     path: Path
     prefix: str | None = None  # None: derive from the file name; "": keys without a prefix
     name: str | None = None  # name to show in messages (the original file name for web uploads)
-    origin: str = ""  # where it was declared, e.g. "preflight.toml" or "main.tex line 4"
+    origin: str = ""  # where it was declared, e.g. "blindlint.toml" or "main.tex line 4"
 
     @property
     def display(self) -> str:
@@ -319,5 +319,5 @@ def parse_csv(text: str, delimiter: str | None = None) -> dict[str, Decimal]:
 
 
 def describe(reg: Registry) -> list[tuple[str, str, str]]:
-    """(key, value, file) rows for `preflight numbers keys`."""
+    """(key, value, file) rows for `blindlint numbers keys`."""
     return [(e.key, format(e.value, "f"), e.file) for e in sorted(reg.entries(), key=lambda e: e.key)]

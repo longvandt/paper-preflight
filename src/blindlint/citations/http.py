@@ -1,7 +1,7 @@
 """HTTP for the command line: a polite user agent, a per-source rate limit, retries on 429, and a disk cache.
 
 The user agent names the tool and its homepage and nothing else. An email is only added if the user sets one
-(`contact` in preflight.toml or PREFLIGHT_CONTACT), which is what Crossref asks for to join its faster pool.
+(`contact` in blindlint.toml or BLINDLINT_CONTACT), which is what Crossref asks for to join its faster pool.
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ from pathlib import Path
 from .. import __version__
 from .sources import Request, Response
 
-HOMEPAGE = "https://github.com/longvandt/paper-preflight"
+HOMEPAGE = "https://github.com/longvandt/blindlint"
 CACHE_TTL = 30 * 24 * 3600  # a month: references do not change, but a fixed typo should show up eventually
 MAX_RETRY_WAIT = 30.0
 
@@ -25,13 +25,13 @@ RawFetch = Callable[[str, dict, float], tuple[int, dict, str]]
 
 
 def user_agent(contact: str | None = None) -> str:
-    ua = f"paper-preflight/{__version__} (+{HOMEPAGE})"
+    ua = f"blindlint/{__version__} (+{HOMEPAGE})"
     return f"{ua[:-1]}; mailto:{contact})" if contact else ua
 
 
 def default_cache_dir() -> Path:
     base = os.environ.get("XDG_CACHE_HOME") or (Path.home() / ".cache")
-    return Path(base) / "paper-preflight" / "http"
+    return Path(base) / "blindlint" / "http"
 
 
 def urllib_fetch(url: str, headers: dict, timeout: float) -> tuple[int, dict, str]:

@@ -12,19 +12,19 @@ from __future__ import annotations
 import re
 import urllib.parse
 
-DEMO_URL = "https://longvandt.github.io/paper-preflight/"
+DEMO_URL = "https://longvandt.github.io/blindlint/"
 
 # Messages between the Overleaf tab and the demo tab.
-READY = "paper-preflight:ready"
-FILE = "paper-preflight:file"
+READY = "blindlint:ready"
+FILE = "blindlint:file"
 
 _SOURCE = """
 (() => {
   const D = '{{DEMO}}';
   const m = location.pathname.match(/\\/project\\/([0-9a-f]{24})/);
-  if (!m) { alert('Paper Preflight: open one of your Overleaf projects first, then click the bookmark again.'); return; }
+  if (!m) { alert('blindlint: open one of your Overleaf projects first, then click the bookmark again.'); return; }
   const w = window.open(D + '#from=overleaf', '_blank');
-  if (!w) { alert('Paper Preflight: allow pop-ups for this site, then click the bookmark again.'); return; }
+  if (!w) { alert('blindlint: allow pop-ups for this site, then click the bookmark again.'); return; }
   const name = (document.title.split(' - ')[0] || 'overleaf-project').trim().replace(/[\\\\/:*?"<>|]/g, '_') + '.zip';
   let zip = null, ready = false;
   const send = () => { if (zip && ready) w.postMessage({type: '{{FILE}}', name, data: zip}, new URL(D).origin); };
@@ -34,7 +34,7 @@ _SOURCE = """
   fetch('/project/' + m[1] + '/download/zip', {credentials: 'same-origin'})
     .then(r => { if (!r.ok) throw new Error('Overleaf answered ' + r.status); return r.arrayBuffer(); })
     .then(b => { zip = b; send(); })
-    .catch(e => { w.close(); alert('Paper Preflight could not download this project: ' + e.message); });
+    .catch(e => { w.close(); alert('blindlint could not download this project: ' + e.message); });
 })();
 """
 

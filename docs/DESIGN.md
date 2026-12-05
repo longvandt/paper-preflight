@@ -1,4 +1,4 @@
-# paper-preflight design
+# blindlint design
 
 Status: v0.2 (numbers module), December 2026.
 
@@ -71,10 +71,10 @@ Appendix, plus per-venue ones like Limitations or Ethics Statement). If the text
 is short (under 300 letters), that page is not counted. This is a heuristic; it is reported with the heading it
 used so the author can check it.
 
-Venues are data, one TOML file per venue in `src/paper_preflight/venues/data/`, so people can add one without
+Venues are data, one TOML file per venue in `src/blindlint/venues/data/`, so people can add one without
 writing Python. The loader checks each file against a strict schema (unknown keys, bad types, missing `source`,
-duplicate aliases all fail), and CI runs `preflight venues --validate` and checks that `docs/VENUES.md` matches
-`preflight venues --markdown`. Each file has `rules_year`, `review` (double-blind, single-blind or open), `source`
+duplicate aliases all fail), and CI runs `blindlint venues --validate` and checks that `docs/VENUES.md` matches
+`blindlint venues --markdown`. Each file has `rules_year`, `review` (double-blind, single-blind or open), `source`
 (official URL) and `checked` (date); a file without `checked` is shown as unverified everywhere. When the
 official page blocks scripts, `archive` holds the Wayback snapshot that was read, and the venue is labelled
 "from an archived copy" so readers know the rules may be older than the live page. Optional
@@ -83,7 +83,7 @@ official page blocks scripts, `archive` holds the Wayback snapshot that was read
 between the abstract and the first exempt heading is counted, line numbers dropped and hyphenation joined; from
 LaTeX the flattened source is counted with figures, tables, math, citations and labels removed. `kind` is
 conference, journal or workshop.
-A single-blind venue switches off the anonymity module. Search (`preflight venues QUERY`, the web picker, and
+A single-blind venue switches off the anonymity module. Search (`blindlint venues QUERY`, the web picker, and
 "did you mean" on a wrong `--venue`) ranks exact key or alias, then prefix, then phrase or all-words match over
 names, full names and fields, then close spellings.
 
@@ -95,17 +95,17 @@ names, full names and fields, then close spellings.
 
 Exit code 1 if anything at or above `--fail-on` (default `error`) is found, 2 for usage or load errors.
 
-Configuration in `preflight.toml` (searched from the current directory up): `venue`, `max_pages`, `identity`,
+Configuration in `blindlint.toml` (searched from the current directory up): `venue`, `max_pages`, `identity`,
 `allow_urls`, `ignore`. Identity terms belong in this file rather than in CI logs.
 
 ## Extending: modules and plugins
 
 A rule is a function `(Document, Context) -> Iterable[Finding]` registered with `@rule(id, name, module, severity,
-description, kinds)`. Built-in modules are imported from `paper_preflight.rules`. Third-party packages add modules
-through the `paper_preflight.rules` entry-point group:
+description, kinds)`. Built-in modules are imported from `blindlint.rules`. Third-party packages add modules
+through the `blindlint.rules` entry-point group:
 
 ```toml
-[project.entry-points."paper_preflight.rules"]
+[project.entry-points."blindlint.rules"]
 numbers = "my_package.numbers_rules"
 ```
 
@@ -120,7 +120,7 @@ Planned modules use the same interface:
 The only module that uses the network, and only with `--online` (or `online = true`, or the checkbox in the
 web UIs). `Context.online` is false by default and the rules return nothing without it.
 
-Layout, in `paper_preflight/citations/`:
+Layout, in `blindlint/citations/`:
 
 - `bibtex.py`: a dependency-free BibTeX reader (nested braces, `@string`, `#`, LaTeX accents).
 - `refs.py`: turns a document into `Reference`s. LaTeX: the `.bib` files named by `\bibliography`/
@@ -177,8 +177,8 @@ requests.
 
 Convention: `\pfnum[scale=100,tol=…]{key}{printed}` typesets `printed` (`\providecommand{\pfnum}[3][]{#3}`), and
 `\pfresults[prefix]{path}` names result files relative to the main .tex folder. Result files may also come from
-`--results` or `[numbers] results` in preflight.toml (paths relative to that file). Writing the printed value in the
-source, instead of generating it, keeps the paper compilable without preflight and lets the check say exactly
+`--results` or `[numbers] results` in blindlint.toml (paths relative to that file). Writing the printed value in the
+source, instead of generating it, keeps the paper compilable without blindlint and lets the check say exactly
 what is wrong.
 
 - `numbers/results.py` flattens JSON, JSONL, CSV/TSV and TensorBoard event files into `prefix.key → Decimal`.
@@ -204,7 +204,7 @@ what is wrong.
 
 ## Notation module (NOT001-NOT008)
 
-Implemented in `src/paper_preflight/notation/` (analysis) and `rules/notation.py` (rules).
+Implemented in `src/blindlint/notation/` (analysis) and `rules/notation.py` (rules).
 
 1. **Flatten.** Starting from the main file, follow `\input`, `\include`, `\subfile` and `\import` in reading order
    into one string, with a segment map from offsets back to `file:line`. Comments, verbatim, TikZ and `\iffalse`
@@ -220,7 +220,7 @@ Implemented in `src/paper_preflight/notation/` (analysis) and `rules/notation.py
 5. **Rules.** NOT001 used before defined, NOT002 never defined (one info note), NOT003 one symbol with two meanings,
    NOT004 one meaning with two symbols, NOT005 mixed bold or operator fonts, NOT006 mixed transpose or variant Greek
    letters, NOT007 macro redefined mid-document, NOT008 `\mathbf` on lowercase Greek.
-6. **Table.** `preflight notation` prints the symbol table as Markdown, LaTeX (`longtable`), CSV or JSON.
+6. **Table.** `blindlint notation` prints the symbol table as Markdown, LaTeX (`longtable`), CSV or JSON.
 
 PDF input gets NOT003/NOT004 only, from "let x denote" sentences, because extracted PDF text loses the maths.
 

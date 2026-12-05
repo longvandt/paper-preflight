@@ -20,8 +20,8 @@ jobs:
       - run: pytest -q
       - name: Venue files match the schema and docs/VENUES.md is up to date
         run: |
-          preflight venues --validate
-          preflight venues --markdown | diff -u docs/VENUES.md - || (echo "Run: preflight venues --markdown > docs/VENUES.md" && exit 1)
+          blindlint venues --validate
+          blindlint venues --markdown | diff -u docs/VENUES.md - || (echo "Run: blindlint venues --markdown > docs/VENUES.md" && exit 1)
   action:
     # Run the GitHub Action on the demo paper; it is expected to find problems.
     runs-on: ubuntu-latest
@@ -33,7 +33,7 @@ jobs:
           venue: iclr
           fail-on: never
   integrations:
-    # pre-commit hooks and the VS Code extension, run against the real `preflight` command.
+    # pre-commit hooks and the VS Code extension, run against the real `blindlint` command.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -48,7 +48,7 @@ jobs:
           git init -q
           cp -r "$GITHUB_WORKSPACE/examples/numbers" paper
           git add -A
-          if pre-commit try-repo "$GITHUB_WORKSPACE" paper-preflight --all-files; then
+          if pre-commit try-repo "$GITHUB_WORKSPACE" blindlint --all-files; then
             echo "expected the hook to fail on examples/numbers"; exit 1
           fi
       - uses: actions/setup-node@v4
@@ -66,4 +66,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: vscode-extension
-          path: editors/vscode/paper-preflight.vsix
+          path: editors/vscode/blindlint.vsix

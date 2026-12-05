@@ -9,15 +9,15 @@ from urllib.parse import quote
 
 import pytest
 
-from paper_preflight.api import run_check
-from paper_preflight.cli import main
-from paper_preflight.config import ConfigError, load_config
-from paper_preflight.engine import check_document
-from paper_preflight.numbers.latex import find_pfnums, find_pfresults, find_tables, first_cell_value
-from paper_preflight.numbers.results import NumbersSettings, ResultSpec, load_registry, parse_csv, parse_text
-from paper_preflight.numbers.tfevents import read_scalars
-from paper_preflight.numbers.values import compare, consistent, parse_printed, to_decimal
-from paper_preflight.registry import Context
+from blindlint.api import run_check
+from blindlint.cli import main
+from blindlint.config import ConfigError, load_config
+from blindlint.engine import check_document
+from blindlint.numbers.latex import find_pfnums, find_pfresults, find_tables, first_cell_value
+from blindlint.numbers.results import NumbersSettings, ResultSpec, load_registry, parse_csv, parse_text
+from blindlint.numbers.tfevents import read_scalars
+from blindlint.numbers.values import compare, consistent, parse_printed, to_decimal
+from blindlint.registry import Context
 
 DATA = Path(__file__).parent / "data"
 PREAMBLE = "\\documentclass{article}\n\\providecommand{\\pfnum}[3][]{#3}\n\\providecommand{\\pfresults}[2][]{}\n"
@@ -353,7 +353,7 @@ D & 4.00 & 4.20 & $\approx 3.4$ & 1.40 \\
 
 
 def test_pure_cell_value():
-    from paper_preflight.numbers.latex import pure_cell_value
+    from blindlint.numbers.latex import pure_cell_value
 
     assert pure_cell_value(r"\textbf{93.4} $\pm$ 0.2").value == Decimal("93.4")
     assert pure_cell_value(r"\underline{57.4}$^{*}$").value == Decimal("57.4")
@@ -408,7 +408,7 @@ def test_abstract_vs_body_pdf(pdf):
 
 
 def test_config_numbers_section(tmp_path):
-    cfg = tmp_path / "preflight.toml"
+    cfg = tmp_path / "blindlint.toml"
     cfg.write_text(
         '[numbers]\nresults = ["r/main.json", { path = "runs", prefix = "" }]\ntolerance = 0.05\nrequire_tables = true\n'
     )
@@ -455,7 +455,7 @@ def test_api_uploaded_results_match_pfresults_by_name():
 
 
 def test_ui_server_accepts_results_in_front_of_the_file():
-    from paper_preflight.ui import Handler
+    from blindlint.ui import Handler
 
     srv = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     threading.Thread(target=srv.serve_forever, daemon=True).start()

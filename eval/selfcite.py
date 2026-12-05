@@ -2,7 +2,7 @@
 
 Takes two samples from OpenAlex: the 59 ML papers of the eval corpus (manifest.csv) and a random sample of
 computer-science journal and conference papers from 2023-2024. For each paper, counts the share of its references
-that have at least one author in common with it, using the same name matching that paper-preflight uses on
+that have at least one author in common with it, using the same name matching that blindlint uses on
 reference lists (selfcite.py), not OpenAlex's author IDs.
 
     python eval/selfcite.py      # writes eval/selfcite.md and eval/selfcite.json (about 900 OpenAlex requests)
@@ -18,11 +18,11 @@ from urllib.parse import urlencode
 
 from related import get  # same cached fetch as the related-work test
 
-from paper_preflight.citations import related as R
-from paper_preflight.citations.refs import Reference
-from paper_preflight.citations.selfcite import names_from_identity, self_citations
-from paper_preflight.citations.sources import Request, Settings
-from paper_preflight.model import Location
+from blindlint.citations import related as R
+from blindlint.citations.refs import Reference
+from blindlint.citations.selfcite import names_from_identity, self_citations
+from blindlint.citations.sources import Request, Settings
+from blindlint.model import Location
 
 HERE = Path(__file__).parent
 SAMPLE = 400
@@ -109,7 +109,7 @@ def main() -> None:
     lines = [
         "# Self-citation in published papers",
         "",
-        "Share of a paper's references that list at least one of its own authors, matched by name as paper-preflight",
+        "Share of a paper's references that list at least one of its own authors, matched by name as blindlint",
         f"does. Reference lists and author names come from OpenAlex. The CS sample is {SAMPLE} random articles whose main",
         f"field is computer science (OpenAlex `sample`, seed {SEED}) with 15 or more references and fewer than 16 authors.",
         "",

@@ -21,7 +21,7 @@ exports.run = async function () {
   await vscode.window.showTextDocument(doc);
 
   const diags = await waitFor(() => {
-    const d = vscode.languages.getDiagnostics(intro).filter(x => x.source === 'paper-preflight');
+    const d = vscode.languages.getDiagnostics(intro).filter(x => x.source === 'blindlint');
     return d.length ? d : null;
   });
   const email = diags.find(d => d.code.value === 'ANON005');
@@ -33,6 +33,6 @@ exports.run = async function () {
   edit.replace(intro, new vscode.Range(0, 0, doc.lineCount, 0), 'Intro.\n');
   await vscode.workspace.applyEdit(edit);
   await doc.save();
-  await waitFor(() => vscode.languages.getDiagnostics(intro).filter(x => x.source === 'paper-preflight').length === 0);
+  await waitFor(() => vscode.languages.getDiagnostics(intro).filter(x => x.source === 'blindlint').length === 0);
   console.log('e2e: problems appear and clear on save');
 };

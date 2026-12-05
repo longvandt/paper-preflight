@@ -299,7 +299,7 @@ def get_venue(key: str) -> Venue:
     if k in VENUES:
         return VENUES[k]
     hits = search_venues(key, limit=3)
-    hint = f"did you mean {', '.join(v.key for v in hits)}?" if hits else "`preflight venues --search WORD` finds one"
+    hint = f"did you mean {', '.join(v.key for v in hits)}?" if hits else "`blindlint venues --search WORD` finds one"
     raise KeyError(f"unknown venue {key!r}; {hint} (or use --max-pages N)")
 
 

@@ -7,7 +7,7 @@ from urllib.parse import quote
 
 import pytest
 
-from paper_preflight.ui import Handler
+from blindlint.ui import Handler
 
 
 @pytest.fixture

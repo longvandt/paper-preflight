@@ -5,8 +5,8 @@ import urllib.parse
 
 import pytest
 
-from paper_preflight.bookmarklet import FILE, READY, bookmarklet, bookmarklet_source
-from paper_preflight.ui import render_page
+from blindlint.bookmarklet import FILE, READY, bookmarklet, bookmarklet_source
+from blindlint.ui import render_page
 
 
 def test_bookmarklet_targets_the_demo_origin_only():

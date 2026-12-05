@@ -1,18 +1,18 @@
 # Hooks for https://pre-commit.com. See docs/INTEGRATIONS.md for how to use them.
-- id: paper-preflight
-  name: paper-preflight (LaTeX)
+- id: blindlint
+  name: blindlint (LaTeX)
   description: Check the LaTeX paper in this repository for anonymity leaks, notation and number problems before each commit.
-  entry: preflight check
+  entry: blindlint check
   language: python
   # The whole project is checked (main.tex and everything it \input's), so file names are not passed.
   # Set `args: [path/to/paper/]` when the paper is not at the top of the repository.
   pass_filenames: false
   files: \.(tex|sty|cls|bib|toml|json|jsonl|csv)$
   require_serial: true
-- id: paper-preflight-pdf
-  name: paper-preflight (PDF)
+- id: blindlint-pdf
+  name: blindlint (PDF)
   description: Check committed PDFs for anonymity leaks and page limits.
-  entry: preflight check
+  entry: blindlint check
   language: python
   files: \.pdf$
   require_serial: true

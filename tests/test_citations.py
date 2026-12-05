@@ -7,18 +7,18 @@ from pathlib import Path
 
 import pytest
 
-from paper_preflight import api
-from paper_preflight.citations.bibtex import latex_to_text, parse_bibtex, split_authors
-from paper_preflight.citations.http import HttpClient, user_agent
-from paper_preflight.citations.match import Record, compare
-from paper_preflight.citations.refs import Reference, find_arxiv, find_doi, guess_title, references_for, should_check
-from paper_preflight.citations.sources import Request, Response, Settings
-from paper_preflight.citations.verify import AUTHORS, BAD_ID, NOT_FOUND, UNCHECKED, VERIFIED, WRONG_ID, YEAR, lookup, run_lookup
-from paper_preflight.cli import main
-from paper_preflight.engine import check_document
-from paper_preflight.loaders import load
-from paper_preflight.model import Location
-from paper_preflight.registry import Context
+from blindlint import api
+from blindlint.citations.bibtex import latex_to_text, parse_bibtex, split_authors
+from blindlint.citations.http import HttpClient, user_agent
+from blindlint.citations.match import Record, compare
+from blindlint.citations.refs import Reference, find_arxiv, find_doi, guess_title, references_for, should_check
+from blindlint.citations.sources import Request, Response, Settings
+from blindlint.citations.verify import AUTHORS, BAD_ID, NOT_FOUND, UNCHECKED, VERIFIED, WRONG_ID, YEAR, lookup, run_lookup
+from blindlint.cli import main
+from blindlint.engine import check_document
+from blindlint.loaders import load
+from blindlint.model import Location
+from blindlint.registry import Context
 
 # --------------------------------------------------------------------------- fake databases
 
@@ -129,7 +129,7 @@ def bib_refs(text=BIB):
 
 
 def _bib_doc(text):
-    from paper_preflight.model import Document
+    from blindlint.model import Document
 
     return Document(path=Path("refs.bib"), kind="bib", tex_files={"refs.bib": text})
 
@@ -270,7 +270,7 @@ def test_contact_email_only_when_given():
     web = FakeWeb()
     run(bib_refs()["vaswani2017"], web, contact="me@example.org")
     assert any("mailto=me%40example.org" in u for u in web.urls)
-    assert "mailto" not in user_agent() and "github.com/longvandt/paper-preflight" in user_agent()
+    assert "mailto" not in user_agent() and "github.com/longvandt/blindlint" in user_agent()
 
 
 # --------------------------------------------------------------------------- HTTP client
@@ -309,7 +309,7 @@ def test_http_cache_rate_limit_and_retry(tmp_path):
     a = http.get(Request("Crossref", "https://api.crossref.org/works?q=a", 1.0))
     assert a.status == 200 and a.body == '{"ok": 1}'
     assert 5.0 in clock.slept  # honoured Retry-After
-    assert raw.calls[0][1]["User-Agent"].startswith("paper-preflight/")
+    assert raw.calls[0][1]["User-Agent"].startswith("blindlint/")
     # same URL again: served from the cache, no request
     again = http.get(Request("Crossref", "https://api.crossref.org/works?q=a", 1.0))
     assert again.body == '{"ok": 1}' and len(raw.calls) == 2 and http.cache_hits == 1
@@ -457,7 +457,7 @@ def test_cli_online_flag_and_bib_input(tmp_path, monkeypatch, capsys):
     bib = tmp_path / "refs.bib"
     bib.write_text(BIB)
     monkeypatch.chdir(tmp_path)
-    import paper_preflight.rules.citations as rc
+    import blindlint.rules.citations as rc
 
     seen = {}
 
@@ -466,7 +466,7 @@ def test_cli_online_flag_and_bib_input(tmp_path, monkeypatch, capsys):
             seen["contact"], seen["cache_dir"] = contact, cache_dir
             self.get = FakeWeb()
 
-    monkeypatch.setattr("paper_preflight.citations.http.HttpClient", Client)
+    monkeypatch.setattr("blindlint.citations.http.HttpClient", Client)
     assert rc  # module loaded
     code = main(["check", str(bib), "--online", "--no-cache", "--format", "json"])
     out = json.loads(capsys.readouterr().out)
@@ -479,9 +479,9 @@ def test_cli_online_flag_and_bib_input(tmp_path, monkeypatch, capsys):
 
 
 def test_config_online_keys(tmp_path):
-    from paper_preflight.config import ConfigError, load_config
+    from blindlint.config import ConfigError, load_config
 
-    p = tmp_path / "preflight.toml"
+    p = tmp_path / "blindlint.toml"
     p.write_text('online = true\ncontact = "me@example.org"\nignore_refs = ["x"]\ncitation_sources = ["crossref"]\n')
     cfg = load_config(p)
     assert cfg.online and cfg.contact == "me@example.org" and cfg.ignore_refs == ["x"] and cfg.citation_sources == ["crossref"]
@@ -510,7 +510,7 @@ def test_browser_session_round_trip(tmp_path):
 
 
 def test_web_page_has_the_online_option():
-    from paper_preflight.ui import render_page
+    from blindlint.ui import render_page
 
     assert 'id="online"' in render_page("server") and "never uploaded" in render_page("pyodide", "x/")
 

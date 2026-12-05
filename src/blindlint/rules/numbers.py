@@ -3,7 +3,7 @@
 Two modes:
 
 - Traced: mark numbers in LaTeX with `\\pfnum{key}{93.4}` and point at result files (`\\pfresults{...}`,
-  `--results`, or `[numbers] results` in preflight.toml). Each printed value is compared with the result at the
+  `--results`, or `[numbers] results` in blindlint.toml). Each printed value is compared with the result at the
   printed precision.
 - Consistency (no setup, also on PDFs): the same `\\pfnum` key printed two ways, a number in the abstract that the
   body only has in a slightly different form, and table columns that mix decimal places.
@@ -183,7 +183,7 @@ def unknown_key(doc: Document, ctx: Context):
             )
             continue
         close = a.registry.suggest(n.key)
-        hint = f"Did you mean {' or '.join(close)}?" if close else "Run `preflight numbers keys <files>` to list the keys."
+        hint = f"Did you mean {' or '.join(close)}?" if close else "Run `blindlint numbers keys <files>` to list the keys."
         yield _finding(
             a,
             "NUM002",
@@ -312,7 +312,7 @@ def result_problems(doc: Document, ctx: Context):
             f"{len(usable)} \\pfnum value(s) but no result files to check them against",
             _loc(a, n.file, n.offset),
             _snip(a, n.file, n.offset, n.end),
-            "Add \\pfresults{results.json} to the paper, pass --results, or set [numbers] results in preflight.toml.",
+            "Add \\pfresults{results.json} to the paper, pass --results, or set [numbers] results in blindlint.toml.",
         )
 
 
@@ -346,7 +346,7 @@ def untraced_tables(doc: Document, ctx: Context):
                 f"Table has {len(untraced)} number(s) not traced to a result file: {examples}",
                 _loc(a, rel, off),
                 _snip(a, rel, off, off + len(untraced[0][1])),
-                "Wrap each value as \\pfnum{key}{value} so preflight can check it, or ignore NUM005 for tables of "
+                "Wrap each value as \\pfnum{key}{value} so blindlint can check it, or ignore NUM005 for tables of "
                 "numbers from other papers.",
             )
 

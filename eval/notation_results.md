@@ -15,7 +15,7 @@ Every warning was read and labelled by hand in `notation_labels.csv`: **true** i
 | NOT008 | \mathbf on a lowercase Greek letter | 4 | 3 | 4 | 0 | 0 | 100% |
 | all | | 109 | | 63 | 16 | 30 | 72% |
 
-NOT002 (never defined) is a note, not a warning: it lists symbols that no sentence introduces. It appeared on 60/63 documents, median 6 symbols each. Many are standard in their field (σ for a standard deviation, n for a sample size); the list is for the author to skim, and `preflight notation --all` shows them in a table.
+NOT002 (never defined) is a note, not a warning: it lists symbols that no sentence introduces. It appeared on 60/63 documents, median 6 symbols each. Many are standard in their field (σ for a standard deviation, n for a sample size); the list is for the author to skim, and `blindlint notation --all` shows them in a table.
 
 ## Speed and size
 

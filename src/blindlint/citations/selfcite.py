@@ -1,6 +1,6 @@
 """Self-citations: how many references list one of the paper's own authors, compared with published papers.
 
-Runs offline. The authors' names come from `identity` (preflight.toml, --identity, or the web form): entries that
+Runs offline. The authors' names come from `identity` (blindlint.toml, --identity, or the web form): entries that
 look like personal names are used, affiliations and handles are ignored. Names are matched as printed in reference
 lists: "Jane Doe", "J. Doe", "Doe, J.", "Doe J" all match Jane Doe; "John Doe" does not.
 """

@@ -2,10 +2,10 @@ import json
 
 from conftest import FILLER
 
-from paper_preflight.cli import main
-from paper_preflight.engine import check_document
-from paper_preflight.registry import Context
-from paper_preflight.venues import VENUES, get_venue
+from blindlint.cli import main
+from blindlint.engine import check_document
+from blindlint.registry import Context
+from blindlint.venues import VENUES, get_venue
 
 
 def paper(main_pages: int, tail: list[list[str]] | None = None, partial_last=True):
@@ -88,7 +88,7 @@ def test_cli_github_format(pdf, capsys):
 
 def test_cli_config_file(pdf, tmp_path, monkeypatch, capsys):
     p = pdf([["Work done at Example Lab."], ["References"]])
-    (tmp_path / "preflight.toml").write_text('identity = ["Example Lab"]\nvenue = "iclr2027"\n')
+    (tmp_path / "blindlint.toml").write_text('identity = ["Example Lab"]\nvenue = "iclr2027"\n')
     monkeypatch.chdir(tmp_path)
     assert main(["check", str(p), "--show-info"]) == 1
     out = capsys.readouterr().out

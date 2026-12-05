@@ -1,14 +1,14 @@
-# Contributing to paper-preflight
+# Contributing to blindlint
 
 Thanks for helping. Bug reports, venue updates and new rules are all welcome.
 
 ## Reporting a problem
 
 The most useful report is a false positive (a warning on something that is fine) or a miss (a leak or limit
-violation that preflight did not catch). Please include:
+violation that blindlint did not catch). Please include:
 
 - the command you ran and the venue you chose,
-- the output of `preflight --version` (or the commit you installed from),
+- the output of `blindlint --version` (or the commit you installed from),
 - a minimal LaTeX snippet or a one-page PDF that reproduces it.
 
 Please do not attach a real paper under review. Cut it down to the few lines that trigger the problem, and replace
@@ -38,7 +38,7 @@ ruff format src tests examples              # format (CI runs `ruff format --che
 Try your change on the demo paper:
 
 ```bash
-preflight check examples/leaky-paper.pdf --venue iclr
+blindlint check examples/leaky-paper.pdf --venue iclr
 ```
 
 Tests build small PDFs on the fly with `reportlab`, so you rarely need to commit a binary file. Look at
@@ -50,7 +50,7 @@ Tests build small PDFs on the fly with `reportlab`, so you rarely need to commit
 Not comfortable with a pull request? Open a [venue issue](../../issues/new?template=venue.yml) with the link to
 the official page, and someone will add it.
 
-Every venue is one small TOML file in [`src/paper_preflight/venues/data/`](src/paper_preflight/venues/data/).
+Every venue is one small TOML file in [`src/blindlint/venues/data/`](src/blindlint/venues/data/).
 The file name is the key people type (`--venue iclr` reads `iclr.toml`). No Python is needed.
 
 1. Open the official call for papers or author guide of the latest edition. Do not copy numbers from a deadline
@@ -95,14 +95,14 @@ The file name is the key people type (`--venue iclr` reads `iclr.toml`). No Pyth
 6. Check the file and regenerate the venue list:
 
    ```bash
-   preflight venues --validate src/paper_preflight/venues/data/aaai.toml
-   preflight venues --markdown > docs/VENUES.md
+   blindlint venues --validate src/blindlint/venues/data/aaai.toml
+   blindlint venues --markdown > docs/VENUES.md
    pytest tests/test_venues.py
    ```
 
 7. Open a pull request with the link you used. One venue per pull request is easiest to review.
 
-CI runs `preflight venues --validate` on every file and fails if `docs/VENUES.md` is out of date.
+CI runs `blindlint venues --validate` on every file and fails if `docs/VENUES.md` is out of date.
 
 How a limit is checked: the main text ends at the first heading, alone on its line, that the venue does not count
 (References and Bibliography always; Appendix and Supplementary Material unless `appendix_counts = true`; plus
@@ -115,9 +115,9 @@ over is a warning; from LaTeX source, figures, tables, math and citations are sk
 ## Adding a rule
 
 A rule is a function that takes a `Document` and a `Context` and yields `Finding`s, registered with the `@rule`
-decorator from `paper_preflight.registry`. Built-in rules live in `src/paper_preflight/rules/`; see `anonymity.py`
-and `pages.py` for the pattern. Modules with more logic keep it in their own package (`src/paper_preflight/numbers/`,
-`src/paper_preflight/notation/`) and keep only the rule functions in `rules/`.
+decorator from `blindlint.registry`. Built-in rules live in `src/blindlint/rules/`; see `anonymity.py`
+and `pages.py` for the pattern. Modules with more logic keep it in their own package (`src/blindlint/numbers/`,
+`src/blindlint/notation/`) and keep only the rule functions in `rules/`.
 
 - Rule ids are a module prefix and a number: `ANON`, `PAGE`, `NUM` and `NOT` so far, so a new anonymity rule
   would be `ANON009`. Do not reuse or renumber existing ids,
@@ -126,7 +126,7 @@ and `pages.py` for the pattern. Modules with more logic keep it in their own pac
 - Prefer missing a rare case to warning on correct papers. False positives are what make people stop using a linter.
 - Add tests for both a case that should fire and a near miss that should not.
 
-Larger modules can live in their own package: expose a module under the `paper_preflight.rules` entry-point group and
+Larger modules can live in their own package: expose a module under the `blindlint.rules` entry-point group and
 importing it will register its rules. `docs/DESIGN.md` explains the architecture.
 
 ## Licence

@@ -2,7 +2,7 @@
 
     pip install reportlab
     python examples/make_demo.py
-    preflight check examples/leaky-paper.pdf --venue iclr
+    blindlint check examples/leaky-paper.pdf --venue iclr
 
 All names, links and grant numbers are fictional.
 """

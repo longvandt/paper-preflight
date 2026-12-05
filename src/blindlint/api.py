@@ -1,4 +1,4 @@
-"""Plain functions behind the web UIs: the local server (`preflight ui`) and the in-browser Pyodide demo.
+"""Plain functions behind the web UIs: the local server (`blindlint ui`) and the in-browser Pyodide demo.
 
 Nothing here imports server modules, so it runs unchanged inside Pyodide. The network is only used when the
 caller asks for online reference checks: the local server then looks references up from Python, and the browser
@@ -49,7 +49,7 @@ def run_check(data: bytes, filename: str, options: dict) -> dict:
         ctx.online = True
         ctx.citations = settings_from()
     notation = None
-    with tempfile.TemporaryDirectory(prefix="preflight-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="blindlint-") as tmp:
         if suffix == ".zip":
             path = _unpack_zip(data, Path(tmp))
         else:
@@ -130,7 +130,7 @@ class CitationSession:
 
     def __init__(self, path: str, filename: str, ignore: list[str] | None = None):
         suffix = Path(filename).suffix.lower()
-        with tempfile.TemporaryDirectory(prefix="preflight-") as tmp:
+        with tempfile.TemporaryDirectory(prefix="blindlint-") as tmp:
             if suffix == ".zip":
                 p = _unpack_zip(Path(path).read_bytes(), Path(tmp))
             else:

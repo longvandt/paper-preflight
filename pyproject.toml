@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "paper-preflight"
+name = "blindlint"
 version = "0.1.0"
 description = "Lint your paper before submission: anonymity leaks, page limits, required sections."
 readme = "README.md"
@@ -23,14 +23,13 @@ dependencies = ["pypdf>=4.0", "tomli>=2.0; python_version<'3.11'"]
 dev = ["pytest>=7", "reportlab>=4", "ruff"]
 
 [project.scripts]
-preflight = "paper_preflight.cli:main"
-paper-preflight = "paper_preflight.cli:main"
+blindlint = "blindlint.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/longvandt/paper-preflight"
+Homepage = "https://github.com/longvandt/blindlint"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/paper_preflight"]
+packages = ["src/blindlint"]
 
 [tool.ruff]
 line-length = 130

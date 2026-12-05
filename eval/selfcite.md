@@ -1,6 +1,6 @@
 # Self-citation in published papers
 
-Share of a paper's references that list at least one of its own authors, matched by name as paper-preflight
+Share of a paper's references that list at least one of its own authors, matched by name as blindlint
 does. Reference lists and author names come from OpenAlex. The CS sample is 400 random articles whose main
 field is computer science (OpenAlex `sample`, seed 7) with 15 or more references and fewer than 16 authors.
 

@@ -4,15 +4,15 @@ from __future__ import annotations
 
 import json
 
-from paper_preflight.cli import main
-from paper_preflight.engine import check_document
-from paper_preflight.loaders import load
-from paper_preflight.notation.analyze import build_index
-from paper_preflight.notation.meaning import clearly_different, noun_phrase
-from paper_preflight.notation.symbols import parse_math
-from paper_preflight.notation.table import notation_rows, render_table
-from paper_preflight.notation.tex import collect_macros, expand, math_spans
-from paper_preflight.registry import Context
+from blindlint.cli import main
+from blindlint.engine import check_document
+from blindlint.loaders import load
+from blindlint.notation.analyze import build_index
+from blindlint.notation.meaning import clearly_different, noun_phrase
+from blindlint.notation.symbols import parse_math
+from blindlint.notation.table import notation_rows, render_table
+from blindlint.notation.tex import collect_macros, expand, math_spans
+from blindlint.registry import Context
 
 PRE = "\\documentclass{article}\n\\usepackage{amsmath,bm}\n"
 

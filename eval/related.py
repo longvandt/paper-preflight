@@ -19,9 +19,9 @@ import time
 import urllib.request
 from pathlib import Path
 
-from paper_preflight.citations import related as R
-from paper_preflight.citations.http import user_agent
-from paper_preflight.citations.sources import Response, Settings
+from blindlint.citations import related as R
+from blindlint.citations.http import user_agent
+from blindlint.citations.sources import Response, Settings
 
 HERE = Path(__file__).parent
 LABELS = {

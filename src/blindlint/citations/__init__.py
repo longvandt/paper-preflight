@@ -1,6 +1,6 @@
 """Ghost-citation checks: find each reference and confirm that it exists, with these authors and this year.
 
-This is the only part of paper-preflight that uses the network, and only when asked (`--online`).
+This is the only part of blindlint that uses the network, and only when asked (`--online`).
 """
 
 from .refs import Reference, references_for

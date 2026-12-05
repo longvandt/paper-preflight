@@ -1,6 +1,6 @@
 'use strict';
-// Loads extension.js against a small fake of the VS Code API and runs the real `preflight` command on a temporary
-// LaTeX project. Skipped when `preflight` is not installed.
+// Loads extension.js against a small fake of the VS Code API and runs the real `blindlint` command on a temporary
+// LaTeX project. Skipped when `blindlint` is not installed.
 const test = require('node:test');
 const assert = require('node:assert');
 const cp = require('child_process');
@@ -9,7 +9,7 @@ const os = require('os');
 const path = require('path');
 const Module = require('module');
 
-const exe = process.env.PREFLIGHT_EXE || 'preflight';
+const exe = process.env.BLINDLINT_EXE || 'blindlint';
 const installed = cp.spawnSync(exe, ['--version']).status === 0;
 
 function fakeVscode(folderPath, settings) {
@@ -81,7 +81,7 @@ function loadExtension(fake) {
   }
 }
 
-test('shows problems from preflight in the right files and lines', { skip: !installed && 'preflight not installed' }, async () => {
+test('shows problems from blindlint in the right files and lines', { skip: !installed && 'blindlint not installed' }, async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pf-vscode-'));
   fs.mkdirSync(path.join(dir, 'sec'));
   fs.writeFileSync(path.join(dir, 'main.tex'), '\\documentclass{article}\n\\begin{document}\n\\input{sec/intro}\n\\end{document}\n');
@@ -101,14 +101,14 @@ test('shows problems from preflight in the right files and lines', { skip: !inst
   fs.writeFileSync(path.join(dir, 'sec', 'intro.tex'), 'Intro.\n');
   fake.saveHandlers[0]({ fileName: path.join(dir, 'sec', 'intro.tex'), uri: fake.api.Uri.file(dir) });
   await new Promise(r => setTimeout(r, 50));
-  await fake.commands['paperPreflight.check']();
+  await fake.commands['blindlint.check']();
   assert.ok(!fake.diags.has(path.join(dir, 'sec', 'intro.tex')));
 });
 
-test('says how to install when preflight is missing', async () => {
+test('says how to install when blindlint is missing', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pf-vscode-'));
   fs.writeFileSync(path.join(dir, 'main.tex'), 'x');
-  const fake = fakeVscode(dir, { executable: path.join(dir, 'no-such-preflight'), paper: '', args: [] });
+  const fake = fakeVscode(dir, { executable: path.join(dir, 'no-such-blindlint'), paper: '', args: [] });
   const ext = loadExtension(fake);
   await ext.activate({ subscriptions: [] });
   assert.ok(fake.messages.some(m => m.startsWith('ERROR') && m.includes('pip install')));

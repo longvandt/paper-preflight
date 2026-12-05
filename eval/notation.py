@@ -28,7 +28,7 @@ MANIFEST = HERE / "manifest.csv"
 LABELS = HERE / "notation_labels.csv"
 RESULTS_JSON = HERE / "notation_results.json"
 RESULTS_MD = HERE / "notation_results.md"
-USER_AGENT = "paper-preflight-eval/0.1 (+https://github.com/longvandt/paper-preflight)"
+USER_AGENT = "blindlint-eval/0.1 (+https://github.com/longvandt/blindlint)"
 ARXIV_DELAY = 3.5
 
 # Long multi-file documents: PhD theses on arXiv with full LaTeX sources (found 2026-12-04 with the query
@@ -85,9 +85,9 @@ def load_labels() -> dict[tuple, tuple[str, str]]:
 
 def run(args) -> None:
     sys.path.insert(0, str(HERE.parent / "src"))
-    from paper_preflight.loaders import load
-    from paper_preflight.notation.analyze import get_index
-    from paper_preflight.registry import Context, all_rules
+    from blindlint.loaders import load
+    from blindlint.notation.analyze import get_index
+    from blindlint.registry import Context, all_rules
 
     rules = [r for r in all_rules() if r.module == "notation"]
     labels = load_labels()
@@ -152,7 +152,7 @@ def write_label_template(results, labels) -> None:
 
 
 def report(results) -> str:
-    from paper_preflight.registry import all_rules
+    from blindlint.registry import all_rules
 
     names = {r.id: r.name for r in all_rules()}
     n_papers = sum(1 for r in results if r["kind"] == "paper")
@@ -206,7 +206,7 @@ def report(results) -> str:
         f"NOT002 (never defined) is a note, not a warning: it lists symbols that no sentence introduces. It appeared on "
         f"{with_notes}/{len(results)} documents, median {sorted(counts)[len(counts) // 2] if counts else 0} symbols each. "
         "Many are standard in their field (σ for a standard deviation, n for a sample size); the list is for the "
-        "author to skim, and `preflight notation --all` shows them in a table.",
+        "author to skim, and `blindlint notation --all` shows them in a table.",
         "",
         "## Speed and size",
         "",

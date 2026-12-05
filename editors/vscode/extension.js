@@ -1,5 +1,5 @@
 'use strict';
-// Paper Preflight for VS Code: runs `preflight check` on the paper and shows what it finds as problems in the editor.
+// blindlint for VS Code: runs `blindlint check` on the paper and shows what it finds as problems in the editor.
 
 const vscode = require('vscode');
 const cp = require('child_process');
@@ -8,9 +8,9 @@ const os = require('os');
 const path = require('path');
 const { parseFindings, diagnosticText, counts, checkArgs } = require('./lib/findings');
 
-const README = 'https://github.com/longvandt/paper-preflight#checks';
-const INSTALL = 'https://github.com/longvandt/paper-preflight/blob/main/docs/INTEGRATIONS.md#vs-code';
-const WATCHED = /\.(tex|ltx|bib|sty|cls)$|(^|[\\/])\.?preflight\.toml$/i;
+const README = 'https://github.com/longvandt/blindlint#checks';
+const INSTALL = 'https://github.com/longvandt/blindlint/blob/main/docs/INTEGRATIONS.md#vs-code';
+const WATCHED = /\.(tex|ltx|bib|sty|cls)$|(^|[\\/])\.?blindlint\.toml$/i;
 
 let diagnostics;
 let output;
@@ -18,24 +18,24 @@ let status;
 const running = new Map(); // workspace folder -> {again: boolean}
 
 function activate(context) {
-  diagnostics = vscode.languages.createDiagnosticCollection('paper-preflight');
-  output = vscode.window.createOutputChannel('Paper Preflight');
+  diagnostics = vscode.languages.createDiagnosticCollection('blindlint');
+  output = vscode.window.createOutputChannel('blindlint');
   status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 10);
-  status.command = 'paperPreflight.check';
-  status.text = '$(checklist) Preflight';
-  status.tooltip = 'Check the paper with paper-preflight';
+  status.command = 'blindlint.check';
+  status.text = '$(checklist) blindlint';
+  status.tooltip = 'Check the paper with blindlint';
   status.show();
 
   context.subscriptions.push(
     diagnostics,
     output,
     status,
-    vscode.commands.registerCommand('paperPreflight.check', () => checkAll(true)),
-    vscode.commands.registerCommand('paperPreflight.clear', () => {
+    vscode.commands.registerCommand('blindlint.check', () => checkAll(true)),
+    vscode.commands.registerCommand('blindlint.clear', () => {
       diagnostics.clear();
       setStatus(null);
     }),
-    vscode.commands.registerCommand('paperPreflight.showOutput', () => output.show()),
+    vscode.commands.registerCommand('blindlint.showOutput', () => output.show()),
     vscode.workspace.onDidSaveTextDocument(doc => {
       if (!WATCHED.test(doc.fileName)) return;
       const folder = vscode.workspace.getWorkspaceFolder(doc.uri);
@@ -48,13 +48,13 @@ function activate(context) {
 function deactivate() {}
 
 function config(folder) {
-  return vscode.workspace.getConfiguration('paperPreflight', folder.uri);
+  return vscode.workspace.getConfiguration('blindlint', folder.uri);
 }
 
 function checkAll(manual) {
   const folders = vscode.workspace.workspaceFolders || [];
   if (!folders.length && manual) {
-    vscode.window.showInformationMessage('Paper Preflight: open the folder that holds your paper first.');
+    vscode.window.showInformationMessage('blindlint: open the folder that holds your paper first.');
   }
   return Promise.all(folders.map(f => check(f, manual)));
 }
@@ -93,7 +93,7 @@ function runOnce(folder, manual) {
   const paper = cfg.get('paper') || '';
   const target = paper ? path.resolve(root, expandHome(paper)) : root;
   if (!paper && !manual && !hasTex(root)) return Promise.resolve(); // not a LaTeX workspace: stay quiet
-  const exe = expandHome(cfg.get('executable') || 'preflight');
+  const exe = expandHome(cfg.get('executable') || 'blindlint');
   const args = checkArgs(target, { venue: cfg.get('venue'), args: cfg.get('args') || [], showNotes: cfg.get('showNotes') });
 
   setStatus('running');
@@ -113,7 +113,7 @@ function runOnce(folder, manual) {
         setStatus('failed');
         const msg = (stderr || '').trim().split('\n').pop() || String(e.message || e);
         output.appendLine(`could not read the output: ${msg}`);
-        if (manual) vscode.window.showErrorMessage(`Paper Preflight: ${msg}`);
+        if (manual) vscode.window.showErrorMessage(`blindlint: ${msg}`);
         return resolve();
       }
       publish(folder, parsed);
@@ -159,7 +159,7 @@ function publish(folder, { placed, unplaced }) {
     const list = items.map(item => {
       const range = new vscode.Range(item.line, 0, item.line, Number.MAX_SAFE_INTEGER);
       const d = new vscode.Diagnostic(range, diagnosticText(item), sev[item.severity]);
-      d.source = 'paper-preflight';
+      d.source = 'blindlint';
       d.code = { value: item.rule, target: vscode.Uri.parse(README) };
       return d;
     });
@@ -174,22 +174,22 @@ function publish(folder, { placed, unplaced }) {
 
 function setStatus(state, unplaced = 0) {
   if (state === null) {
-    status.text = '$(checklist) Preflight';
-    status.tooltip = 'Check the paper with paper-preflight';
+    status.text = '$(checklist) blindlint';
+    status.tooltip = 'Check the paper with blindlint';
   } else if (state === 'running') {
-    status.text = '$(sync~spin) Preflight';
+    status.text = '$(sync~spin) blindlint';
     status.tooltip = 'Checking the paper…';
   } else if (state === 'missing') {
-    status.text = '$(warning) Preflight not installed';
-    status.tooltip = 'Install paper-preflight, then click to check';
+    status.text = '$(warning) blindlint not installed';
+    status.tooltip = 'Install blindlint, then click to check';
   } else if (state === 'failed') {
-    status.text = '$(warning) Preflight failed';
-    status.tooltip = 'See Paper Preflight in the Output panel';
+    status.text = '$(warning) blindlint failed';
+    status.tooltip = 'See blindlint in the Output panel';
   } else {
     const c = state;
-    status.text = c.error || c.warning ? `$(error) ${c.error} $(warning) ${c.warning}` : '$(check) Preflight';
+    status.text = c.error || c.warning ? `$(error) ${c.error} $(warning) ${c.warning}` : '$(check) blindlint';
     status.tooltip =
-      `paper-preflight: ${c.error} error(s), ${c.warning} warning(s)` +
+      `blindlint: ${c.error} error(s), ${c.warning} warning(s)` +
       (unplaced ? `; ${unplaced} about the PDF or the whole paper are listed in the Output panel` : '') +
       '. Click to check again.';
   }
@@ -197,13 +197,13 @@ function setStatus(state, unplaced = 0) {
 
 async function notInstalled(exe) {
   const pick = await vscode.window.showErrorMessage(
-    `Paper Preflight could not run "${exe}". Install it with: pip install git+https://github.com/longvandt/paper-preflight, ` +
-      'or set paperPreflight.executable to its full path.',
+    `blindlint could not run "${exe}". Install it with: pip install git+https://github.com/longvandt/blindlint, ` +
+      'or set blindlint.executable to its full path.',
     'How to install',
     'Open settings',
   );
   if (pick === 'How to install') vscode.env.openExternal(vscode.Uri.parse(INSTALL));
-  if (pick === 'Open settings') vscode.commands.executeCommand('workbench.action.openSettings', 'paperPreflight.executable');
+  if (pick === 'Open settings') vscode.commands.executeCommand('workbench.action.openSettings', 'blindlint.executable');
 }
 
 module.exports = { activate, deactivate };

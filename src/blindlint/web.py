@@ -1,6 +1,6 @@
 """Build the static, in-browser demo (GitHub Pages).
 
-    python -m paper_preflight.web site/
+    python -m blindlint.web site/
 
 writes site/index.html and site/py.zip (this package plus pypdf, pure Python). The page loads Pyodide from a CDN
 and runs the checks in the visitor's browser, so PDFs are never uploaded.
@@ -29,17 +29,17 @@ def _add_package(zf: zipfile.ZipFile, pkg_dir: Path) -> None:
 def build_site(out: Path, pyodide_url: str = DEFAULT_PYODIDE_URL, site_url: str = DEMO_URL) -> None:
     import pypdf
 
-    import paper_preflight
+    import blindlint
 
     out.mkdir(parents=True, exist_ok=True)
     if not pyodide_url.endswith("/"):
         pyodide_url += "/"
     (out / "index.html").write_text(render_page("pyodide", pyodide_url, site_url), encoding="utf-8")
     with zipfile.ZipFile(out / "py.zip", "w", zipfile.ZIP_DEFLATED) as zf:
-        _add_package(zf, Path(paper_preflight.__file__).parent)
+        _add_package(zf, Path(blindlint.__file__).parent)
         _add_package(zf, Path(pypdf.__file__).parent)
     (out / ".nojekyll").write_text("")
-    sample = Path(paper_preflight.__file__).parents[2] / "examples" / "leaky-paper.pdf"
+    sample = Path(blindlint.__file__).parents[2] / "examples" / "leaky-paper.pdf"
     if sample.is_file():  # present in a source checkout, not in an installed wheel
         shutil.copy(sample, out / "leaky-paper.pdf")
 

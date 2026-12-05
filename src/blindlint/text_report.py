@@ -3,7 +3,7 @@
 Markdown because it reads fine as plain text, renders on GitHub and in notes apps, and is what chat
 assistants take best. The web UI shows the same report on the page and copies it with one click;
 `for_ai=True` puts a short request in front so the text can be pasted straight into an AI chat.
-Used by `preflight check --format markdown` and by `api.run_check`; both pass dicts from
+Used by `blindlint check --format markdown` and by `api.run_check`; both pass dicts from
 `score.report_entry` (or `api.run_check`).
 """
 
@@ -16,7 +16,7 @@ from .score import ALMOST, POINTS, READY
 _SEV_WORD = {"error": "Error", "warning": "Warning", "info": "Note"}
 _STATUS_WORD = {"checked": "checked", "partial": "partly checked", "not-checked": "not checked"}
 
-AI_PROMPT = """I am about to submit the paper below to a conference. A pre-submission checker (paper-preflight) \
+AI_PROMPT = """I am about to submit the paper below to a conference. A pre-submission checker (blindlint) \
 found the problems listed in this report. Please help me fix them:
 
 1. Go through the problems in the order of "What lowers the score" (biggest first).
@@ -87,7 +87,7 @@ def render_markdown(entries: list[dict], for_ai: bool = False) -> str:
     out = []
     if for_ai:
         out += [AI_PROMPT, "---", ""]
-    out += [f"# Submission readiness report (paper-preflight {__version__})", ""]
+    out += [f"# Submission readiness report (blindlint {__version__})", ""]
     out += [file_markdown(e) for e in entries]
     out.append(
         f"How the score works: every paper starts at 100. Each rule that finds a problem takes points off: an error "

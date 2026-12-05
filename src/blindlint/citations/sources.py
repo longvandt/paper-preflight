@@ -311,11 +311,11 @@ class Arxiv:
 def settings_from(
     contact: str | None = None, sources: list[str] | tuple[str, ...] | None = None, browser: bool = False
 ) -> Settings:
-    """Settings from preflight.toml values plus the environment (PREFLIGHT_CONTACT, SEMANTIC_SCHOLAR_API_KEY, OPENALEX_API_KEY)."""
+    """Settings from blindlint.toml values plus the environment (BLINDLINT_CONTACT, SEMANTIC_SCHOLAR_API_KEY, OPENALEX_API_KEY)."""
     import os
 
     s = Settings(
-        contact=contact or os.environ.get("PREFLIGHT_CONTACT") or None,
+        contact=contact or os.environ.get("BLINDLINT_CONTACT") or None,
         s2_api_key=os.environ.get("SEMANTIC_SCHOLAR_API_KEY") or None,
         openalex_api_key=os.environ.get("OPENALEX_API_KEY") or None,
         browser=browser,

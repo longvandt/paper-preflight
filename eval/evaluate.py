@@ -1,10 +1,10 @@
-"""Measure paper-preflight on real papers.
+"""Measure blindlint on real papers.
 
 Pipeline (each step reads the previous step's output, so you can rerun any of them):
 
     python eval/evaluate.py collect --per-venue 20   # find arXiv papers written with ICLR/NeurIPS/ICML templates
     python eval/evaluate.py build                    # download each arXiv PDF, rebuild the source in review mode
-    python eval/evaluate.py run                      # run preflight on both versions, write eval/results.md
+    python eval/evaluate.py run                      # run blindlint on both versions, write eval/results.md
 
 Each paper gives a matched pair:
 
@@ -51,10 +51,10 @@ LABELS = HERE / "labels.csv"
 RESULTS_JSON = HERE / "results.json"
 RESULTS_MD = HERE / "results.md"
 
-USER_AGENT = "paper-preflight-eval/0.1 (+https://github.com/longvandt/paper-preflight)"
+USER_AGENT = "blindlint-eval/0.1 (+https://github.com/longvandt/blindlint)"
 ARXIV_DELAY = 3.5  # seconds between arXiv requests, per arXiv's API terms
 
-# venue key -> (arXiv comment phrase, style file stem, preflight venue)
+# venue key -> (arXiv comment phrase, style file stem, blindlint venue)
 VENUES = {
     "iclr2025": ('"ICLR 2025"', "iclr2025_conference", "iclr"),
     "neurips2024": ('"NeurIPS 2024"', "neurips_2024", "neurips"),
@@ -245,7 +245,7 @@ _EMAIL = re.compile(r"(?:\{[^{}]*\}|[\w.+-]+)\s*@\s*[\w-]+(?:\.[\w-]+)+")
 
 def check(pdf: Path, venue: str) -> list[dict]:
     out = subprocess.run(
-        [sys.executable, "-m", "paper_preflight", "check", str(pdf), "--venue", venue, "--format", "json", "--show-info"],
+        [sys.executable, "-m", "blindlint", "check", str(pdf), "--venue", venue, "--format", "json", "--show-info"],
         capture_output=True,
         text=True,
         timeout=300,
@@ -319,7 +319,7 @@ def report(results: list[dict], labels: dict) -> str:
     pairs = papers["with-authors"] & papers["anonymous"]
     n = len(pairs)
     lines = [
-        "# paper-preflight on real papers",
+        "# blindlint on real papers",
         "",
         f"{n} papers accepted at ICLR 2025, NeurIPS 2024 and ICML 2024, each checked twice: the camera-ready PDF "
         "from arXiv (authors shown) and the same LaTeX source rebuilt in the template's review mode (anonymous). "

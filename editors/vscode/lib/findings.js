@@ -1,12 +1,12 @@
 'use strict';
-// Turn `preflight check --format json` output into editor problems. No VS Code imports, so it runs under plain Node tests.
+// Turn `blindlint check --format json` output into editor problems. No VS Code imports, so it runs under plain Node tests.
 
 const path = require('path');
 
 const SEVERITIES = ['error', 'warning', 'info'];
 
 /**
- * @param {string} stdout  JSON printed by `preflight check --format json`
+ * @param {string} stdout  JSON printed by `blindlint check --format json`
  * @param {string} target  absolute path that was checked: a project folder, a .tex file or a PDF
  * @returns {{placed: Map<string, object[]>, unplaced: object[]}}
  *   placed: absolute file -> problems with a 0-based line; unplaced: problems with no source line (PDF pages, metadata)
@@ -58,7 +58,7 @@ function counts(items) {
   return c;
 }
 
-/** Arguments for `preflight check`. */
+/** Arguments for `blindlint check`. */
 function checkArgs(target, { venue = '', args = [], showNotes = false } = {}) {
   const out = ['check', '--format', 'json', '--fail-on', 'never'];
   if (venue) out.push('--venue', venue);

@@ -1,11 +1,11 @@
 """Turn what the user typed into a local path: a file, a folder, a .zip, a Git repository or an Overleaf project.
 
-    preflight check paper/                                     # local folder (unchanged)
-    preflight check paper.zip                                  # zipped LaTeX project, e.g. Overleaf "Download > Source"
-    preflight check https://github.com/me/paper                # any Git repository (your usual Git sign-in is used)
-    preflight check https://github.com/me/paper/tree/main/tex  # one folder of it, on a branch
-    preflight check https://www.overleaf.com/project/<id>      # Overleaf Git integration, token in OVERLEAF_TOKEN
-    preflight check https://example.org/paper.pdf              # a PDF or .zip on the web
+    blindlint check paper/                                     # local folder (unchanged)
+    blindlint check paper.zip                                  # zipped LaTeX project, e.g. Overleaf "Download > Source"
+    blindlint check https://github.com/me/paper                # any Git repository (your usual Git sign-in is used)
+    blindlint check https://github.com/me/paper/tree/main/tex  # one folder of it, on a branch
+    blindlint check https://www.overleaf.com/project/<id>      # Overleaf Git integration, token in OVERLEAF_TOKEN
+    blindlint check https://example.org/paper.pdf              # a PDF or .zip on the web
 
 Remote sources are copied into a temporary folder that is deleted after the check. Nothing is uploaded.
 """
@@ -25,7 +25,7 @@ from pathlib import Path
 
 from .loaders import LoadError, unpack_zip
 
-OVERLEAF_TOKEN_VARS = ("OVERLEAF_TOKEN", "PREFLIGHT_OVERLEAF_TOKEN")
+OVERLEAF_TOKEN_VARS = ("OVERLEAF_TOKEN", "BLINDLINT_OVERLEAF_TOKEN")
 MAX_DOWNLOAD_BYTES = 300 * 1024 * 1024
 _OVERLEAF_ID = r"[0-9a-f]{24}"
 _FORGES = ("github.com", "gitlab.com", "bitbucket.org", "codeberg.org")
@@ -64,7 +64,7 @@ def parse_remote(spec: str) -> GitSource | HttpSource:
             raise LoadError(
                 f"{spec}: Overleaf share links only open in a browser, so they cannot be fetched from the command line. "
                 "Use the project's Git link (Menu > Git, then set OVERLEAF_TOKEN), download the source "
-                "(Menu > Download > Source) and run `preflight check project.zip`, or use the bookmarklet in "
+                "(Menu > Download > Source) and run `blindlint check project.zip`, or use the bookmarklet in "
                 "docs/INTEGRATIONS.md to check the project from the Overleaf page."
             )
         m = re.search(_OVERLEAF_ID, path)
@@ -102,14 +102,14 @@ def materialize(spec: str):
     if not is_remote(spec):
         p = Path(spec)
         if p.suffix.lower() == ".zip" and p.is_file():
-            with tempfile.TemporaryDirectory(prefix="preflight-") as tmp:
+            with tempfile.TemporaryDirectory(prefix="blindlint-") as tmp:
                 yield _unzip(p.read_bytes(), Path(tmp), spec)
         else:
             yield p
         return
 
     src = parse_remote(spec)
-    with tempfile.TemporaryDirectory(prefix="preflight-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="blindlint-") as tmp:
         tmp_path = Path(tmp)
         if isinstance(src, HttpSource):
             data = _download(src.url)
@@ -136,7 +136,7 @@ def _unzip(data: bytes, dest: Path, label: str) -> Path:
 
 
 def _download(url: str) -> bytes:
-    req = urllib.request.Request(url, headers={"User-Agent": "paper-preflight"})
+    req = urllib.request.Request(url, headers={"User-Agent": "blindlint"})
     try:
         with urllib.request.urlopen(req, timeout=60) as r:
             data = r.read(MAX_DOWNLOAD_BYTES + 1)
@@ -168,8 +168,8 @@ def git_command(src: GitSource, dest: Path) -> tuple[list[str], dict[str, str]]:
         # Overleaf takes the user name "git" and the token as password. Hand them to git through a one-off
         # credential helper that reads the token from the environment, so it shows up neither in the process list
         # nor in the clone's .git/config. The empty helper first stops a stale stored password from being tried.
-        env["PREFLIGHT_GIT_TOKEN"] = token
-        helper = '!f() { test "$1" = get && echo username=git && echo "password=$PREFLIGHT_GIT_TOKEN"; }; f'
+        env["BLINDLINT_GIT_TOKEN"] = token
+        helper = '!f() { test "$1" = get && echo username=git && echo "password=$BLINDLINT_GIT_TOKEN"; }; f'
         n = int(env.get("GIT_CONFIG_COUNT", "0") or 0)
         for i, value in enumerate(("", helper)):
             env[f"GIT_CONFIG_KEY_{n + i}"] = "credential.helper"

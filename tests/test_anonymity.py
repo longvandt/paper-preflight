@@ -1,5 +1,5 @@
-from paper_preflight.engine import check_document
-from paper_preflight.registry import Context
+from blindlint.engine import check_document
+from blindlint.registry import Context
 
 
 def ids(findings):
@@ -189,7 +189,7 @@ def test_two_line_title_not_flagged(pdf):
 
 
 def test_author_line_heuristic():
-    from paper_preflight.rules.anonymity import _looks_like_author_line as names
+    from blindlint.rules.anonymity import _looks_like_author_line as names
 
     for line in [
         "Jane Doe1, John Smith2",
@@ -203,7 +203,7 @@ def test_author_line_heuristic():
 
 
 def test_split_accents_are_joined():
-    from paper_preflight.loaders import fix_accents
+    from blindlint.loaders import fix_accents
 
     assert (
         fix_accents("Bernhard Sch¨olkopf, Franc ¸ois Fleuret, Jos´e Garc´ıa")
@@ -213,7 +213,7 @@ def test_split_accents_are_joined():
 
 
 def test_icml_author_line_with_split_accents():
-    from paper_preflight.loaders import fix_accents
-    from paper_preflight.rules.anonymity import _looks_like_author_line
+    from blindlint.loaders import fix_accents
+    from blindlint.rules.anonymity import _looks_like_author_line
 
     assert _looks_like_author_line(fix_accents("Gonc ¸alo Mordido1 2 Pranshu Malviya 1 2 Aristide Baratin 3"))

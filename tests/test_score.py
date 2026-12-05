@@ -1,10 +1,10 @@
 import json
 
-from paper_preflight.cli import main
-from paper_preflight.model import Finding, Location, Severity
-from paper_preflight.score import coverage, readiness, rule_points
-from paper_preflight.text_report import render_markdown
-from paper_preflight.venues import get_venue
+from blindlint.cli import main
+from blindlint.model import Finding, Location, Severity
+from blindlint.score import coverage, readiness, rule_points
+from blindlint.text_report import render_markdown
+from blindlint.venues import get_venue
 
 
 def f(rule, sev, n=1):
@@ -99,7 +99,7 @@ def test_cli_prints_score_and_writes_report(pdf, tmp_path, capsys):
 
 
 def test_web_api_returns_score_and_report(pdf):
-    from paper_preflight.api import run_check
+    from blindlint.api import run_check
 
     p = pdf([["Hello."]], author="Jane Doe")
     data = run_check(p.read_bytes(), "mine.pdf", {"venue": "iclr"})

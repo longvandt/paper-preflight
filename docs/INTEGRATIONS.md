@@ -1,11 +1,11 @@
-# Using paper-preflight where you write
+# Using blindlint where you write
 
-paper-preflight is one command, `preflight check`. This page shows how to run it from the places where papers get
+blindlint is one command, `blindlint check`. This page shows how to run it from the places where papers get
 written: Overleaf, VS Code, a Git pre-commit hook, and GitHub. Every route runs the same checks and reads the same
-`preflight.toml`, so set the venue and your names once:
+`blindlint.toml`, so set the venue and your names once:
 
 ```toml
-# preflight.toml, next to main.tex
+# blindlint.toml, next to main.tex
 venue = "iclr"
 identity = ["Your Name", "Your University", "your-github-handle"]
 ```
@@ -16,7 +16,7 @@ Overleaf has no plugin system, so there are three ways in. Pick the first that f
 
 ### 1. The bookmarklet (any plan, nothing to install)
 
-Open the [web demo](https://longvandt.github.io/paper-preflight/) and drag the **Check with paper-preflight** button
+Open the [web demo](https://longvandt.github.io/blindlint/) and drag the **Check with blindlint** button
 to your browser's bookmarks bar. Then, with a project open in Overleaf, click the bookmark.
 
 What happens: the bookmark runs a few lines of JavaScript on the Overleaf page. They download the project source
@@ -34,12 +34,12 @@ If the project owner has a premium plan, every Overleaf project is a Git reposit
 under **Account Settings > Git integration**, then:
 
 ```bash
-export OVERLEAF_TOKEN=olp_...        # once per shell; never put it in preflight.toml
-preflight check https://www.overleaf.com/project/<project-id> --venue iclr
+export OVERLEAF_TOKEN=olp_...        # once per shell; never put it in blindlint.toml
+blindlint check https://www.overleaf.com/project/<project-id> --venue iclr
 ```
 
 The project link from your browser's address bar works, and so does the `https://git.overleaf.com/<project-id>` link
-from **Menu > Git**. preflight clones the project into a temporary folder, checks it, and deletes the copy. The token
+from **Menu > Git**. blindlint clones the project into a temporary folder, checks it, and deletes the copy. The token
 goes to Git through a one-off credential helper, so it does not appear in the process list or in any file. For
 self-hosted Server Pro use the `https://<your-server>/git/<project-id>` link.
 
@@ -51,46 +51,46 @@ With **GitHub sync** (also premium), the project lives in a GitHub repository to
 **Menu > Download > Source** gives you a zip. Check it as it is:
 
 ```bash
-preflight check my-paper.zip --venue iclr
+blindlint check my-paper.zip --venue iclr
 ```
 
-Or drop the zip on the [web demo](https://longvandt.github.io/paper-preflight/).
+Or drop the zip on the [web demo](https://longvandt.github.io/blindlint/).
 
 Overleaf's read-only and edit share links (`overleaf.com/read/...`) only open in a browser, so the command line cannot
-use them; preflight says so and points here.
+use them; blindlint says so and points here.
 
 ## Git repositories and links
 
-`preflight check` takes a link anywhere it takes a path:
+`blindlint check` takes a link anywhere it takes a path:
 
 ```bash
-preflight check https://github.com/me/paper                       # the whole repository; main.tex is found for you
-preflight check https://github.com/me/paper/tree/main/submission  # one folder on one branch
-preflight check https://gitlab.com/group/paper/-/tree/main/tex    # GitLab, Bitbucket and Codeberg links work too
-preflight check git@github.com:me/private-paper.git               # SSH, with your usual keys
-preflight check https://example.org/camera-ready.pdf              # a PDF, .zip or .tex on the web
-preflight notation https://github.com/me/thesis                   # the notation table works the same way
+blindlint check https://github.com/me/paper                       # the whole repository; main.tex is found for you
+blindlint check https://github.com/me/paper/tree/main/submission  # one folder on one branch
+blindlint check https://gitlab.com/group/paper/-/tree/main/tex    # GitLab, Bitbucket and Codeberg links work too
+blindlint check git@github.com:me/private-paper.git               # SSH, with your usual keys
+blindlint check https://example.org/camera-ready.pdf              # a PDF, .zip or .tex on the web
+blindlint notation https://github.com/me/thesis                   # the notation table works the same way
 ```
 
 Private repositories use whatever Git sign-in you already have (SSH keys, a credential helper, `gh auth`). A
-`preflight.toml` inside the fetched project is used when there is none in your current folder. With no path at all,
-`preflight check` checks the current folder.
+`blindlint.toml` inside the fetched project is used when there is none in your current folder. With no path at all,
+`blindlint check` checks the current folder.
 
 ## VS Code
 
-The extension in [`editors/vscode`](../editors/vscode) runs `preflight check` whenever you save a `.tex`, `.bib`,
-`.sty` or `preflight.toml` file, and shows the findings as squiggles and in the Problems panel, on the line they are
+The extension in [`editors/vscode`](../editors/vscode) runs `blindlint check` whenever you save a `.tex`, `.bib`,
+`.sty` or `blindlint.toml` file, and shows the findings as squiggles and in the Problems panel, on the line they are
 about, with the hint in the hover. The status bar shows the count of errors and warnings; click it to check again.
-Findings about the PDF, which have no source line, go to the **Paper Preflight** output panel.
+Findings about the PDF, which have no source line, go to the **blindlint** output panel.
 
-1. Install the checker: `pip install git+https://github.com/longvandt/paper-preflight`.
-2. Install the extension. Until it is on the Marketplace, download `paper-preflight.vsix` from the latest
-   [CI run](https://github.com/longvandt/paper-preflight/actions/workflows/ci.yml) (the `vscode-extension` artifact)
+1. Install the checker: `pip install git+https://github.com/longvandt/blindlint`.
+2. Install the extension. Until it is on the Marketplace, download `blindlint.vsix` from the latest
+   [CI run](https://github.com/longvandt/blindlint/actions/workflows/ci.yml) (the `vscode-extension` artifact)
    or build it with `cd editors/vscode && npm ci && npm run package`, then run
    **Extensions: Install from VSIX...** in VS Code (Cursor and VSCodium too).
 3. Open the folder that holds your paper.
 
-Settings (`paperPreflight.*`): `executable` (full path if `preflight` lives in a virtual environment), `paper` (the
+Settings (`blindlint.*`): `executable` (full path if `blindlint` lives in a virtual environment), `paper` (the
 main file or folder when it is not the workspace root), `venue`, `args` (extra arguments, such as
 `["--ignore", "NUM005"]`), `runOnSave`, `showNotes`.
 
@@ -102,16 +102,16 @@ With [pre-commit](https://pre-commit.com), add this to `.pre-commit-config.yaml`
 
 ```yaml
 repos:
-  - repo: https://github.com/longvandt/paper-preflight
+  - repo: https://github.com/longvandt/blindlint
     rev: main            # better: a release tag or commit hash; `pre-commit autoupdate` pins it
     hooks:
-      - id: paper-preflight
+      - id: blindlint
         args: [--venue, iclr]                # and a folder, such as `paper/`, if main.tex is not at the top
-      # - id: paper-preflight-pdf            # also check PDFs you commit
+      # - id: blindlint-pdf            # also check PDFs you commit
 ```
 
 Then `pre-commit install`. From now on a commit that touches a `.tex`, `.bib`, `.sty`, result file or
-`preflight.toml` checks the whole paper first and stops on errors. Add `--fail-on, warning` to the args to be stricter,
+`blindlint.toml` checks the whole paper first and stops on errors. Add `--fail-on, warning` to the args to be stricter,
 and `git commit --no-verify` skips the check once.
 
 ## GitHub Actions

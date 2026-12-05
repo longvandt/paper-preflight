@@ -42,5 +42,5 @@ test('text, counts and arguments', () => {
 });
 
 test('bad output throws', () => {
-  assert.throws(() => parseFindings('preflight: oops', root));
+  assert.throws(() => parseFindings('blindlint: oops', root));
 });

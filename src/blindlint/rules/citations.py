@@ -2,7 +2,7 @@
 (CITE006-007), related work that may be missing (CITE008), and self-citation (CITE009).
 
 CITE001-008 are the only rules that use the network. They do nothing unless the run is online (`--online`,
-`online = true` in preflight.toml, or the checkbox in the web UI). CITE009 runs offline.
+`online = true` in blindlint.toml, or the checkbox in the web UI). CITE009 runs offline.
 """
 
 from __future__ import annotations
@@ -64,7 +64,7 @@ HINT_ID = "Copy the DOI or arXiv ID from the publisher's page or arxiv.org. An i
 HINT_MISSING = (
     "Look this one up by hand. Invented references look real: a plausible title, real authors, a real venue. "
     "Books, reports, web pages and very new preprints are sometimes not indexed; if it is genuine, add its key or "
-    "title to ignore_refs in preflight.toml."
+    "title to ignore_refs in blindlint.toml."
 )
 HINT_AUTHORS = "Check the author list against the paper itself. A real title with the wrong authors is a common sign of a reference written from memory or by a language model."
 

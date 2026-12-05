@@ -1,6 +1,6 @@
 {
-  "name": "paper-preflight",
-  "displayName": "Paper Preflight",
+  "name": "blindlint",
+  "displayName": "blindlint",
   "description": "Lint your LaTeX paper before submission: anonymity leaks, page limits, numbers that drift from your results, math notation. Problems show up in the editor as you save.",
   "version": "0.1.0",
   "publisher": "longvandt",
@@ -8,11 +8,11 @@
   "icon": "media/icon.png",
   "repository": {
     "type": "git",
-    "url": "https://github.com/longvandt/paper-preflight",
+    "url": "https://github.com/longvandt/blindlint",
     "directory": "editors/vscode"
   },
-  "homepage": "https://github.com/longvandt/paper-preflight/blob/main/docs/INTEGRATIONS.md#vs-code",
-  "bugs": "https://github.com/longvandt/paper-preflight/issues",
+  "homepage": "https://github.com/longvandt/blindlint/blob/main/docs/INTEGRATIONS.md#vs-code",
+  "bugs": "https://github.com/longvandt/blindlint/issues",
   "engines": {
     "vscode": "^1.85.0"
   },
@@ -31,63 +31,63 @@
   "activationEvents": [
     "onLanguage:latex",
     "onLanguage:tex",
-    "workspaceContains:**/preflight.toml"
+    "workspaceContains:**/blindlint.toml"
   ],
   "contributes": {
     "commands": [
       {
-        "command": "paperPreflight.check",
+        "command": "blindlint.check",
         "title": "Check paper",
-        "category": "Paper Preflight"
+        "category": "blindlint"
       },
       {
-        "command": "paperPreflight.clear",
+        "command": "blindlint.clear",
         "title": "Clear problems",
-        "category": "Paper Preflight"
+        "category": "blindlint"
       },
       {
-        "command": "paperPreflight.showOutput",
+        "command": "blindlint.showOutput",
         "title": "Show output",
-        "category": "Paper Preflight"
+        "category": "blindlint"
       }
     ],
     "configuration": {
-      "title": "Paper Preflight",
+      "title": "blindlint",
       "properties": {
-        "paperPreflight.executable": {
+        "blindlint.executable": {
           "type": "string",
-          "default": "preflight",
-          "markdownDescription": "The `preflight` command. Use a full path, such as `~/.venv/bin/preflight`, if it is not on your `PATH`.",
+          "default": "blindlint",
+          "markdownDescription": "The `blindlint` command. Use a full path, such as `~/.venv/bin/blindlint`, if it is not on your `PATH`.",
           "scope": "machine-overridable"
         },
-        "paperPreflight.paper": {
+        "blindlint.paper": {
           "type": "string",
           "default": "",
           "markdownDescription": "What to check, relative to the workspace folder: the main `.tex` file, the paper's folder, or its PDF. Empty means the workspace folder, where `main.tex` is found for you.",
           "scope": "resource"
         },
-        "paperPreflight.venue": {
+        "blindlint.venue": {
           "type": "string",
           "default": "",
-          "markdownDescription": "Venue rules to apply, such as `iclr`, `neurips` or `acl`. Run `preflight venues` for the list. Empty uses `venue` from `preflight.toml`, if any.",
+          "markdownDescription": "Venue rules to apply, such as `iclr`, `neurips` or `acl`. Run `blindlint venues` for the list. Empty uses `venue` from `blindlint.toml`, if any.",
           "scope": "resource"
         },
-        "paperPreflight.args": {
+        "blindlint.args": {
           "type": "array",
           "items": {
             "type": "string"
           },
           "default": [],
-          "markdownDescription": "More arguments for `preflight check`, such as `[\"--ignore\", \"NUM005\"]`. Names and affiliations to look for belong in `preflight.toml`, not here.",
+          "markdownDescription": "More arguments for `blindlint check`, such as `[\"--ignore\", \"NUM005\"]`. Names and affiliations to look for belong in `blindlint.toml`, not here.",
           "scope": "resource"
         },
-        "paperPreflight.runOnSave": {
+        "blindlint.runOnSave": {
           "type": "boolean",
           "default": true,
-          "description": "Check the paper each time a .tex, .bib, .sty or preflight.toml file is saved.",
+          "description": "Check the paper each time a .tex, .bib, .sty or blindlint.toml file is saved.",
           "scope": "resource"
         },
-        "paperPreflight.showNotes": {
+        "blindlint.showNotes": {
           "type": "boolean",
           "default": false,
           "description": "Also show notes, such as the page count and symbols that are never defined.",
@@ -99,7 +99,7 @@
   "scripts": {
     "test": "node --test test/*.test.js",
     "test:e2e": "node test/e2e/run.js",
-    "package": "vsce package --out paper-preflight.vsix"
+    "package": "vsce package --out blindlint.vsix"
   },
   "devDependencies": {
     "@vscode/test-electron": "^2.5.2",
