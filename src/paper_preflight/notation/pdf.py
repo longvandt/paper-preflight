@@ -14,12 +14,12 @@ from dataclasses import dataclass
 from ..model import Document
 from . import meaning as M
 
-_SYM = r"([A-Za-zͰ-Ͽ\U0001d400-\U0001d7ff])(?:\s?[_′'∗*]?)"
+_SYM = r"(?P<s>[A-Za-zͰ-Ͽ\U0001d400-\U0001d7ff])(?:\s?[_′'∗*]?)"
 _PATTERNS = [
     re.compile(r"\b(?:let|letting)\s+" + _SYM + r"\s+(?:denote|be|represent)s?\s+(?P<m>[^.;:()]{3,120})", re.I),
     re.compile(r"\bwhere\s+" + _SYM + r"\s+(?:is|denotes|represents|stands for)\s+(?P<m>[^.;:()]{3,120})", re.I),
     re.compile(r"(?:^|[.,;]\s)" + _SYM + r"\s+(?:denotes|represents|stands for)\s+(?P<m>[^.;:()]{3,120})"),
-    re.compile(r"\bwe\s+denote\s+(?P<m>[^.;:()$]{3,80}?)\s+(?:by|as)\s+" + _SYM + r"(?=[\s.,;)])", re.I),
+    re.compile(r"\bwe\s+denote\s+(?P<m>[^.;:()$,]{3,80}?)\s+(?:by|as)\s*" + _SYM + r"(?=[\s.,;)])", re.I),
 ]
 
 
@@ -51,7 +51,7 @@ def pdf_index(doc: Document) -> dict[str, list[PdfDef]]:
         text = re.sub(r"\s+", " ", re.sub(r"(\w)-\n(\w)", r"\1\2", raw))
         for pat in _PATTERNS:
             for m in pat.finditer(text):
-                sym = fold(m.group(1))
+                sym = fold(m.group("s"))
                 if sym.lower() in ("a", "i") and not re.search(r"[Ͱ-Ͽ]", sym):
                     # "let a ...", "where I is ..." are often words; only keep them before a clear verb
                     if not re.search(r"\b(?:denote|denotes|represents)\b", m.group(0)):

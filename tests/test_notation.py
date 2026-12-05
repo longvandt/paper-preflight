@@ -241,3 +241,18 @@ def test_pdf_best_effort(pdf):
     )
     f = [x for x in check_document(p, Context()) if x.rule_id.startswith("NOT")]
     assert [x.rule_id for x in f] == ["NOT003"] and f[0].location.page == 2
+
+
+def test_pdf_we_denote_as_does_not_crash():
+    # BERT (arXiv 1810.04805): "we denote X as Y" put the meaning in group 1 and crashed fold()
+    from pathlib import Path
+
+    from paper_preflight.model import Document
+    from paper_preflight.notation.pdf import pdf_index
+
+    text = (
+        "Throughout this work, we denote input embedding asE, the final hidden vector of the special [CLS] token as "
+        "C ∈ RH, and we denote the learning rate by η. More text."
+    )
+    idx = pdf_index(Document(Path("bert.pdf"), "pdf", pages=[text]))
+    assert {k: v[0].meaning for k, v in idx.items()} == {"E": "input embedding", "η": "learning rate"}
